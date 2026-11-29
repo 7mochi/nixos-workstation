@@ -10,7 +10,7 @@
 
 let
   pname = "osu-lazer-torii-appimage";
-  version = "2026.1026.1-nova";
+  version = "2026.1129.0-torii";
 
   meta = {
     description = "Torii osu! client (osu!lazer fork)";
@@ -24,7 +24,7 @@ let
 
   src = fetchurl {
     url = "https://github.com/ShikkesoraSIM/torii-osu/releases/download/v${version}/torii-linux-x64.AppImage";
-    hash = "sha256-VLpu8vJjkst+24LawMxpdvtV0kaeARnu50OZxHsYvL0=";
+    hash = "sha256-E9CSHklJy3OYs2S1wA0VNb9reLz+FggY6XyptQnYO+o=";
   };
 
   icon =
