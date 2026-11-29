@@ -37,7 +37,7 @@ let
       }
       ''
         mkdir -p $out
-        magick "ICO:${extracted}/.DirIcon[6]" -resize 256x256 png:$out/torii.png
+        magick "${extracted}/.DirIcon" -resize 512x512 png:$out/torii.png
       '';
 in
 appimageTools.wrapType2 (finalAttrs: {
