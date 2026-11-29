@@ -29,17 +29,6 @@
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    deadband = {
-      url = "git+https://codeberg.org/Epaphroditus/gamesir-linux-tools-nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        upstream-src.follows = "deadband-src";
-      };
-    };
-    deadband-src = {
-      url = "github:broroeror/gamesir-linux-tools/v0.5.0";
-      flake = false;
-    };
     deslop-text = {
       url = "github:adamdunkels/deslop-text";
       flake = false;

@@ -7,7 +7,6 @@
     ]
     ++ map (name: config.flake.modules.nixos.${name}) [
       "audio"
-      "deadband"
       "desktop-services"
       "docker"
       "fonts"
