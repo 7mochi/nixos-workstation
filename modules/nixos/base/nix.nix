@@ -10,6 +10,7 @@ in
 
     {
       nixpkgs.config.allowUnfreePredicate = pkgsPolicy.predicate pkgsPolicy.system;
+      nixpkgs.config.allowInsecurePredicate = pkgsPolicy.predicate pkgsPolicy.insecure;
 
       nix = {
         registry = builtins.mapAttrs (_name: value: { flake = value; }) (

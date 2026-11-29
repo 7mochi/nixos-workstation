@@ -16,13 +16,18 @@ let
     "wootility"
   ];
 
+  insecure = [
+    "rider"
+    "rider-with-plugins"
+  ];
+
   perSystem = [
     "retrogecko"
     "power-bomberman"
   ];
 in
 {
-  inherit system perSystem;
+  inherit system insecure perSystem;
 
   predicate = names: pkg: builtins.elem (lib.getName pkg) names;
 }
