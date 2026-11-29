@@ -26,6 +26,8 @@ in
             "flakes"
           ];
 
+          accept-flake-config = true;
+
           trusted-users = [
             "root"
             identity.username
