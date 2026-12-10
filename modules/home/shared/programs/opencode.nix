@@ -29,6 +29,14 @@ _:
                 "type": "local",
                 "command": ["mcp-nixos"],
                 "enabled": true
+              },
+              "godot": {
+                "type": "local",
+                "command": ["npx", "-y", "@coding-solo/godot-mcp@0.1.1"],
+                "environment": {
+                  "GODOT_PATH": "${pkgs.godot_4}/bin/godot"
+                },
+                "enabled": true
               }
             },
             "provider": {
