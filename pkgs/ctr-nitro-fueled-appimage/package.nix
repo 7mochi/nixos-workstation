@@ -11,7 +11,7 @@
 
 let
   pname = "ctr-nitro-fueled-appimage";
-  version = "0.9.6";
+  version = "0.9.7";
 
   meta = {
     description = "SacredFire launcher for your own copy of Crash Team Racing: Nitro-Fueled (Online CTR)";
@@ -25,7 +25,7 @@ let
 
   src = fetchurl {
     url = "https://github.com/Ryu7w7/OCTR-NitroFueled-PC/releases/download/v${version}/SacredFire-v${version}-x86_64.AppImage";
-    hash = "sha256-eKhuzQMPUnqYH2aU3UwsRkyFMCb8hOJpQtYnNqR1C4E=";
+    hash = "sha256-lqTD2piObo8V9ojNvC3NKNqzLNmjtMGnG4M26FJRXsE=";
   };
 
   iconName = "io.github.sacredfire.Launcher";
