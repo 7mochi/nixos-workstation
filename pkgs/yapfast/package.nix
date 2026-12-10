@@ -7,7 +7,7 @@
 
 let
   pname = "yapfast";
-  version = "0.4.1";
+  version = "0.5.0";
 
   meta = {
     description = "Yapfast, a native Discord client";
@@ -21,7 +21,7 @@ let
 
   src = fetchurl {
     url = "https://github.com/yapfast/yapfast/releases/download/v${version}/Yapfast-${version}-x86_64.AppImage";
-    hash = "sha256-FT0loZpUtcmI5m6kn1tyZaNwezPe8cUEY3R60r5nFEw=";
+    hash = "sha256-1AUHfUAQbGKg6RB25L/JSXFzt9T0ZtDnA3IkD72bKww=";
   };
 in
 appimageTools.wrapType2 (finalAttrs: {
