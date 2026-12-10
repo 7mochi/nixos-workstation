@@ -148,6 +148,7 @@
           papers
           mpv
           obs-studio
+          qbittorrent
           resources
           mission-center
 
