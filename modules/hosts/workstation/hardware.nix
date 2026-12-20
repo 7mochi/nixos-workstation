@@ -26,6 +26,11 @@
           "kvm-intel"
           "ntsync"
         ];
+        # AMDGPU's default GTT size is half of RAM (8 GB on 16 GB). PengVIn
+        # fails with "Not enough memory for command submission" below 14 GB.
+        kernelParams = [
+          "amdgpu.gttsize=14336"
+        ];
         extraModulePackages = [ ];
 
         loader = {
