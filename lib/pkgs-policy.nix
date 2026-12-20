@@ -2,6 +2,7 @@
 
 let
   system = [
+    "cloudflare-warp"
     "intellij-idea"
     "intellij-idea-with-plugins"
     "obsidian"

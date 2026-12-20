@@ -7,13 +7,34 @@ _:
     {
       networking.networkmanager.enable = true;
 
+      services.resolved.enable = false;
+      networking.resolvconf.enable = true;
+
       services.mullvad-vpn = {
         enable = true;
         gui.enable = true;
         enableEarlyBootBlocking = true;
       };
 
+      services.cloudflare-warp = {
+        enable = true;
+        openFirewall = true;
+      };
+
       systemd.services = {
+        cloudflare-warp.preStart = ''
+          for f in conf.json settings.json consumer-settings.json final-overrides-settings.json; do
+            p="/var/lib/cloudflare-warp/$f"
+            [ -f "$p" ] || continue
+            if ${pkgs.jq}/bin/jq -e 'type == "object" and has("always_on")' "$p" >/dev/null 2>&1; then
+              tmp="$(${pkgs.coreutils}/bin/mktemp "/var/lib/cloudflare-warp/.$f.XXXXXX")"
+              ${pkgs.jq}/bin/jq '.always_on = false' "$p" > "$tmp"
+              ${pkgs.coreutils}/bin/chmod 600 "$tmp"
+              ${pkgs.coreutils}/bin/mv "$tmp" "$p"
+            fi
+          done
+        '';
+
         mullvad-daemon = {
           environment.MULLVAD_SETTINGS_DIR = "/var/lib/mullvad-vpn";
 

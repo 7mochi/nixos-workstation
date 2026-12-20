@@ -221,6 +221,22 @@
           remindPrompt
         ];
 
+      systemd.user.services.warp-taskbar = {
+        Unit = {
+          Description = "Cloudflare One Client Taskbar";
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+          Type = "dbus";
+          BusName = "com.cloudflare.WarpTaskbar";
+          ExecStart = "${pkgs.cloudflare-warp}/bin/warp-taskbar";
+          Restart = "always";
+          RestartSec = 5;
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
       xdg.mimeApps = {
         enable = true;
         defaultApplications = {
