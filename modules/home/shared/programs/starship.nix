@@ -5,9 +5,7 @@ _:
     { lib, pkgs, ... }:
 
     let
-      baseConfig = builtins.fromTOML (
-        builtins.readFile ../config/noctalia/templates/starship-caelestia.toml
-      );
+      baseConfig = fromTOML (builtins.readFile ../config/noctalia/templates/starship-caelestia.toml);
       tomlFormat = pkgs.formats.toml { };
     in
     {

@@ -9,10 +9,19 @@ _:
           (with pkgs; [
             deadnix
             git
+            home-manager
+            just
             nil
+            nix-diff
+            nix-output-monitor
+            nix-tree
             nixd
             nixfmt
             nix-update
+            nvd
+            sbctl
+            sops
+            ssh-to-age
             statix
           ])
           ++ config.pre-commit.settings.enabledPackages;

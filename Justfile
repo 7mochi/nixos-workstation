@@ -6,16 +6,28 @@ host := env_var_or_default("NIXOS_HOST", "workstation")
 fmt:
     nix fmt
 
+pre:
+    nix run .#write-flake
+    git add flake.nix flake.lock
+    # new files are invisible to the flake until git tracks them
+    git add -N modules pkgs
+
 check:
     nix flake check --no-build {{flake}}
 
 dry-build:
     nix build {{flake}}#nixosConfigurations.{{host}}.config.system.build.toplevel --dry-run
 
-rebuild:
+test:
+    nh os test {{flake}}#{{host}}
+
+rebuild: pre
     nh os switch {{flake}}#{{host}}
 
-update:
+boot: pre
+    nh os boot {{flake}}#{{host}}
+
+update: pre
     nix flake update --flake {{flake}}
     nh os switch {{flake}}#{{host}}
 
