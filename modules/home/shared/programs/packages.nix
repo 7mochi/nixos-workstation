@@ -166,6 +166,7 @@
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.power-bomberman
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.citron-nextendo
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.tenkaichi3decomp
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pengvin
 
           # Music
           pear-desktop
