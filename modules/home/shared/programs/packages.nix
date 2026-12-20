@@ -5,6 +5,11 @@
     { pkgs, ... }:
 
     let
+      dotnetCombined = pkgs.dotnetCorePackages.combinePackages [
+        pkgs.dotnetCorePackages.sdk_10_0
+        pkgs.dotnetCorePackages.sdk_8_0
+      ];
+
       ocrRegion = pkgs.writeShellApplication {
         name = "ocr-region";
         runtimeInputs = with pkgs; [
@@ -172,7 +177,7 @@
           clang-tools
           cmake
           comma
-          dotnet-sdk_10
+          dotnetCombined
           duf
           dust
           entr
