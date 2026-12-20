@@ -19,8 +19,9 @@ machine:
 - No Justfile change needed: it defaults to `workstation` and can be overridden
   with `NIXOS_HOST=<name> just rebuild`; the Fish aliases pick up `$hostname`
   automatically.
-- Add the machine age key to `.sops.yaml` and re-encrypt the secrets:
-  `nix-shell -p sops --run "sops updatekeys secrets/secrets.yaml"`.
+- Generate a PQ age key (`age-keygen -pq -o machine-pq.key`), add the
+  `age1pq1...` public key to `.sops.yaml`, and re-encrypt with the recovery key:
+  `SOPS_AGE_KEY_FILE=/path/to/recovery-pq.key sops updatekeys secrets/secrets.yaml`.
 
 ## Fresh Install
 
@@ -53,7 +54,7 @@ sudo nixos-rebuild switch
 sudo nixos-rebuild switch --flake path:$HOME/Documents/nixos-workstation#workstation
 ```
 
-Restore the host SSH key and age identity first (see Post Install).
+Restore the host SSH key and the sops PQ key first (see Post Install).
 
 ## Post Install
 
@@ -63,8 +64,9 @@ Clone the repo to the hardcoded location and restore the backed up state:
 git clone https://github.com/7mochi/nixos-workstation.git ~/Documents/nixos-workstation
 
 sudo cp -a <backup-dir>/ssh_host_ed25519_key* /etc/ssh/
-mkdir -p ~/.config/sops/age
-cp -a <backup-dir>/keys.txt ~/.config/sops/age/keys.txt
+sudo install -d -m 1700 -o root -g root /var/lib/sops-nix
+sudo install -m 600 -o root -g root <backup-dir>/age_key /var/lib/sops-nix/age_key
+sudo systemd-tmpfiles --create
 ```
 
 Rebuild and verify:
@@ -78,15 +80,15 @@ just rebuild
 cat /run/secrets/opencode-api-key
 ```
 
-For a brand new machine with no backup, add its age key to `.sops.yaml` and
-re-encrypt the secrets from a machine that can still decrypt them.
+For a brand new machine with no backup, generate a PQ age key, add the public
+key to `.sops.yaml`, and re-encrypt with the recovery key.
 
 ## Notes
 
 - Login works out of the box. `nanamochi` has a `hashedPassword` in
   `modules/nixos/base/users.nix` and `users.mutableUsers = false`.
-- If the host keys are lost, the age key in `.sops.yaml` is stale and the
-  secrets cannot be decrypted. Recreate or re-encrypt them, see the Secrets
+- If `/var/lib/sops-nix/age_key` is lost, generate a new PQ key, add the public
+  key to `.sops.yaml`, and re-encrypt with the recovery key. See the Secrets
   section of `docs/system.md`.
 - Wallpapers: re-clone `https://github.com/dharmx/walls` to
   `~/Pictures/Wallpapers`.

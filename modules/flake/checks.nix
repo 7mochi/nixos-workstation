@@ -33,6 +33,7 @@
               # match itself when the tree is scanned.
               needles=(
                 "AGE-""SECRET-KEY-1"
+                "AGE-""SECRET-KEY-PQ-1"
                 "BEGIN ""OPENSSH PRIVATE KEY"
                 "BEGIN ""RSA PRIVATE KEY"
                 "BEGIN ""EC PRIVATE KEY"

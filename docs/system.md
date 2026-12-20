@@ -34,52 +34,34 @@ devices.
 ## Secrets
 
 Secrets are managed with `sops-nix`. Encrypted files live under `secrets/` and
-are committed to the repo; no plaintext secrets belong here.
+are committed to the repo; no plaintext secrets belong here. The recipients are
+post-quantum age keys (`age1pq1...`).
 
-The age identity is the host SSH key. `modules/nixos/security/ssh.nix` sets
-`generateHostKeys = true` (with the sshd daemon kept disabled) so the key exists
-even though OpenSSH is off. `sops-nix` then defaults its age identity to that key
-(`age.sshKeyPaths` defaults to the ed25519 entry of
-`config.services.openssh.hostKeys`), so `secrets.nix` needs no explicit path:
+The workstation age key is stored at `/var/lib/sops-nix/age_key` and is not
+derived from the SSH host key. `modules/nixos/security/secrets.nix` sets
+`sops.age.keyFile`, clears `sops.age.sshKeyPaths` and
+`sops.gnupg.sshKeyPaths`, and sets `sops.age.generateKey = false` so activation
+fails when the key is missing. `systemd.tmpfiles.rules` sets
+`/var/lib/sops-nix` to `1700 root:root` and the key file to `0600 root:root`.
 
-```nix
-# ssh.nix
-services.openssh.generateHostKeys = true;
-```
+Back up `/var/lib/sops-nix/age_key` outside the machine. A fresh install needs
+the key before the first rebuild so activation can decrypt. Do not commit it or
+leave a copy readable by the desktop user.
 
-That means a fresh machine needs its host SSH key in place before secrets can be
-decrypted. The key is generated on first boot by `sshd-keygen.service`; on a
-brand-new install, restore the backed-up key (see `docs/installation.md`) before
-the first rebuild so activation can decrypt. For the `sops` CLI, set up the edit
-identity once from the host SSH key (`ssh-to-age` and `sops` are already in the
-system profile, no `nix-shell` needed):
+### Editing secrets
+
+Use the recovery key to edit secrets. Keep it in a password manager or offline
+storage and point `sops` at it with `SOPS_AGE_KEY_FILE`:
 
 ```sh
-# 1. One-time: set up the age edit identity from the host SSH key (sudo to
-#    read /etc/ssh; the file must stay private)
-mkdir -p ~/.config/sops/age
-sudo bash -c 'ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key' > ~/.config/sops/age/keys.txt
-chmod 600 ~/.config/sops/age/keys.txt
-
-# 2. Get the public age key (used for .sops.yaml creation rules)
-ssh-to-age -i /etc/ssh/ssh_host_ed25519_key.pub
-
-# 3. Create or edit an encrypted secrets file
-cd ~/Documents/nixos-workstation
+export SOPS_AGE_KEY_FILE=/path/to/recovery-pq.key
+sops -d secrets/secrets.yaml >/dev/null && echo OK
 sops secrets/secrets.yaml
-#   each key becomes a secret, e.g.:
-#   opencode-api-key: <KEY>
-
-# 4. Commit the encrypted file, then rebuild
-just rebuild
 ```
 
-If `sops` fails with "Failed to get the data key required to decrypt the SOPS
-file ... Did not find keys in ... `~/.config/sops/age/keys.txt`", the edit
-identity is missing or stale, run step 1 again. The derived public key must
-match one of the recipients in `.sops.yaml`; the host SSH keys are restored
-from backup when reinstalling (see `docs/installation.md`), so a restored key
-keeps the same age identity.
+The old `~/.config/sops/age/keys.txt` derived from the SSH host key no longer
+decrypts the current files. Remove it after checking that the recovery key
+works.
 
 Declare each secret in `modules/nixos/security/secrets.nix` (`sops.secrets`).
 Each one is decrypted at activation time to `/run/secrets/<name>` with the
@@ -87,33 +69,32 @@ configured owner/group/mode.
 
 ### Recipients
 
-Each machine derives its own age key from its SSH host key. Private keys are
-never shared or committed. A machine can decrypt a secret only if its age
-public key is listed in `.sops.yaml`.
-
-The repo has two recipients: the workstation's `main_workstation` and a
-dedicated `offline_recovery` key. Either one can decrypt `secrets/secrets.yaml`;
-the recovery key is what makes a lost host key or a reinstall survivable. Keep
-its private half outside the machine, encrypted with a passphrase, and test it
-periodically:
+The repo has two recipients: `main_workstation` (stored at
+`/var/lib/sops-nix/age_key`) and `offline_recovery` (kept offline). Either key
+can decrypt `secrets/secrets.yaml`. Generate post-quantum keys with
+`age-keygen -pq` (`-pq` is needed on age 1.3.x; age 1.4+ uses PQ keys by
+default):
 
 ```sh
-SOPS_AGE_KEY_FILE=/path/to/age-recovery.key sops -d secrets/secrets.yaml >/dev/null && echo OK
+age-keygen -pq -o workstation-pq.key
+age-keygen -y workstation-pq.key   # public key for .sops.yaml
 ```
 
-Also back up `/etc/ssh/ssh_host_ed25519_key` (and
-`~/.config/sops/age/keys.txt`) to a safe place outside the machine. The host key
-should be owned by `root:root` with mode `0600`; if it is readable by the
-desktop user, that user can decrypt every secret.
+Test the recovery key periodically:
 
-To add a machine, add its recipient to the same `key_groups` entry. Do not put
+```sh
+SOPS_AGE_KEY_FILE=/path/to/recovery-pq.key sops -d secrets/secrets.yaml >/dev/null && echo OK
+```
+
+To add a machine, generate a PQ age key, add the `age1pq1...` public key to the
+same `key_groups` entry in `.sops.yaml`, and re-encrypt the secrets. Do not put
 a leading `-` before `age:`, that enables Shamir secret sharing and requires
 every key:
 
 ```yaml
 keys:
-  - &main_workstation age1xxxx...
-  - &new_machine age1xxxx...
+  - &main_workstation age1pq1xxxx...
+  - &new_machine age1pq1xxxx...
 creation_rules:
   - path_regex: secrets/[^/]+\.yaml$
     key_groups:
@@ -122,15 +103,25 @@ creation_rules:
           - *new_machine
 ```
 
-Re-encrypt the secrets for the new recipient from any machine that can still
-decrypt them:
-
 ```sh
-nix-shell -p sops --run "sops updatekeys secrets/secrets.yaml"
+SOPS_AGE_KEY_FILE=/path/to/recovery-pq.key sops updatekeys secrets/secrets.yaml
 ```
 
-Any backup of the private key is a copy of the decryption key. Keep backups of
-`/etc/ssh/ssh_host_ed25519_key` or `~/.config/sops/age/keys.txt` private.
+### Rotating secrets
+
+`sops updatekeys` re-encrypts the data key and leaves the secret values
+unchanged. Old ciphertext stays in git history, so after migrating recipients
+or after any suspected exposure, rotate every secret value: regenerate the API
+keys, replace the Mullvad account if needed, and set `password` to a new
+yescrypt hash (`mkpasswd -m yescrypt`). The PQ migration changed the recipients
+but did not rotate the values.
+
+Edit `secrets/secrets.yaml` with the recovery key, commit the new values, and
+rebuild. Do the re-encryption and rotation in one commit so new values are only
+encrypted to the new recipients.
+
+Any backup of `/var/lib/sops-nix/age_key` or the recovery key is a copy of the
+decryption key. Keep both private.
 
 ## Containers
 
