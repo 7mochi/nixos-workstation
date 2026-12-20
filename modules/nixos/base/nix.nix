@@ -1,8 +1,8 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 
 let
-  nixSettings = import ../../../lib/nix-settings.nix;
   pkgsPolicy = import ../../../lib/pkgs-policy.nix { lib = inputs.nixpkgs.lib; };
+  cacheSettings = config.flake.lib.mkCacheSettings (builtins.attrValues config.caches);
 in
 {
   flake.modules.nixos.nix =
@@ -15,6 +15,8 @@ in
       nixpkgs.config.allowInsecurePredicate = pkgsPolicy.predicate pkgsPolicy.insecure;
 
       nix = {
+        channel.enable = false;
+
         registry = builtins.mapAttrs (_name: value: { flake = value; }) (
           removeAttrs inputs [
             "qylock"
@@ -31,16 +33,17 @@ in
           accept-flake-config = true;
 
           trusted-users = [
-            "root"
+            "@wheel"
             identity.username
           ];
 
-          inherit (nixSettings) substituters;
-
-          trusted-public-keys = nixSettings.trustedPublicKeys;
+          inherit (cacheSettings) extra-substituters;
+          inherit (cacheSettings) extra-trusted-public-keys;
 
           fallback = true;
           connect-timeout = 5;
+          keep-going = true;
+          log-lines = 50;
 
           auto-optimise-store = false;
           max-jobs = 4;

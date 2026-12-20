@@ -5,12 +5,14 @@
     imports = map (name: config.flake.modules.nixos.${name}) [
       "kernel"
       "keyring"
+      "local-packages"
       "locale"
       "networking"
       "nix"
       "packages"
       "sops"
       "ssh"
+      "systemd"
       "users"
     ];
   };

@@ -2,9 +2,11 @@
 
 {
   flake.modules.homeManager.packages =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
 
     let
+      packageListText = import ../../../../lib/package-list.nix;
+
       dotnetCombined = pkgs.dotnetCorePackages.combinePackages [
         pkgs.dotnetCorePackages.sdk_10_0
         pkgs.dotnetCorePackages.sdk_8_0
@@ -132,6 +134,8 @@
       };
     in
     {
+      imports = [ inputs.nix-index-database.homeModules.nix-index ];
+
       home.packages =
         (with pkgs; [
           # Desktop
@@ -243,6 +247,8 @@
         };
         Install.WantedBy = [ "graphical-session.target" ];
       };
+
+      xdg.configFile."packages-hm".text = packageListText pkgs config.home.packages;
 
       xdg.mimeApps = {
         enable = true;
