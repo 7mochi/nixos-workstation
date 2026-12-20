@@ -37,8 +37,8 @@ let
   };
 
   rustPlatform = makeRustPlatform {
-    rustc = rustPackages_1_100.rustc;
-    cargo = rustPackages_1_100.cargo;
+    inherit (rustPackages_1_100) rustc;
+    inherit (rustPackages_1_100) cargo;
   };
 
   desktopItem = makeDesktopItem {
