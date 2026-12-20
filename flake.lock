@@ -673,7 +673,8 @@
         "rea-skills": "rea-skills",
         "sops-nix": "sops-nix",
         "treefmt-nix": "treefmt-nix",
-        "zen-browser": "zen-browser"
+        "zen-browser": "zen-browser",
+        "zword": "zword"
       }
     },
     "sops-nix": {
@@ -799,6 +800,26 @@
       "original": {
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
+        "type": "github"
+      }
+    },
+    "zword": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797382253,
+        "narHash": "sha256-p+xw8/0HXPkwI+csuYkeBq2voJMEQC1ZWuah4C3okwQ=",
+        "owner": "sai2fast",
+        "repo": "zword",
+        "rev": "1d2f55fbc66bf86f6896452122d0f94e26955190",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sai2fast",
+        "repo": "zword",
         "type": "github"
       }
     }

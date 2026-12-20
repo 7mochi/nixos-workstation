@@ -102,6 +102,11 @@
         url = "github:gaavin/nix-osu-stable";
         inputs.nixpkgs.follows = "nixpkgs";
       };
+
+      zword = {
+        url = "github:sai2fast/zword";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
     };
 
     nixConfig = {

@@ -1,8 +1,12 @@
-_:
+{ inputs, ... }:
 
 {
   flake.modules.homeManager.opencode =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+
+    let
+      zword = inputs.zword.packages.${pkgs.stdenv.hostPlatform.system}.zword;
+    in
     {
       home.sessionVariables.SUPERPOWERS_DISABLE_TELEMETRY = "true";
 
@@ -36,6 +40,19 @@ _:
                 "environment": {
                   "GODOT_PATH": "${pkgs.godot_4}/bin/godot"
                 },
+                "enabled": true
+              },
+              "zword": {
+                "type": "local",
+                "command": [
+                  "${zword}/bin/zword-mcp",
+                  "--store",
+                  "${config.home.homeDirectory}/zword/store",
+                  "--import-root",
+                  "${config.home.homeDirectory}/zword/samples",
+                  "--tools",
+                  "compact"
+                ],
                 "enabled": true
               }
             },

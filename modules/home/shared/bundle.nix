@@ -31,6 +31,7 @@
       "vscode"
       "web-apps"
       "zen"
+      "zword"
     ];
   };
 }
