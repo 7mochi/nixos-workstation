@@ -1,12 +1,9 @@
 name: Nix diff
-
 on:
   pull_request:
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   nix-diff:
     name: NixOS closure diff
@@ -19,13 +16,11 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-
       - name: Install Nix
         uses: cachix/install-nix-action@v31.11.2
         with:
           extra_nix_config: |
             accept-flake-config = true
-
       - name: Diff the workstation closure
         uses: natsukium/nix-diff-action@v1.1.1
         with:

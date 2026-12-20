@@ -16,36 +16,36 @@ pre:
     git add -N modules pkgs
 
 check:
-    nix flake check --no-build {{flake}}
+    nix flake check --no-build {{ flake }}
 
 hooks:
     nix develop -c pre-commit run --all-files
 
 dry-build:
-    nix build {{flake}}#nixosConfigurations.{{host}}.config.system.build.toplevel --dry-run
+    nix build {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel --dry-run
 
 test:
-    nh os test {{flake}}#{{host}}
+    nh os test {{ flake }}#{{ host }}
 
 rebuild: pre
-    nh os switch {{flake}}#{{host}}
+    nh os switch {{ flake }}#{{ host }}
 
 boot: pre
-    nh os boot {{flake}}#{{host}}
+    nh os boot {{ flake }}#{{ host }}
 
 update: pre
-    nix flake update --flake {{flake}}
-    nh os switch {{flake}}#{{host}}
+    nix flake update --flake {{ flake }}
+    nh os switch {{ flake }}#{{ host }}
 
 update-pkgs:
-    nix run {{flake}}#update-pkgs
+    nix run {{ flake }}#update-pkgs
 
 diff:
-    nix build {{flake}}#nixosConfigurations.{{host}}.config.system.build.toplevel
+    nix build {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel
     nvd diff /run/current-system result
 
 doctor: check dry-build
-    nix eval --raw {{flake}}#nixosConfigurations.{{host}}.config.home-manager.users.nanamochi.programs.fish.enable
+    nix eval --raw {{ flake }}#nixosConfigurations.{{ host }}.config.home-manager.users.nanamochi.programs.fish.enable
 
 outputs:
     niri msg outputs
@@ -57,7 +57,7 @@ clean:
     nh clean all
 
 sops-edit file:
-    sops secrets/{{file}}
+    sops secrets/{{ file }}
 
 sops-rekey:
     find secrets -name '*.yaml' -exec sops updatekeys {} \;

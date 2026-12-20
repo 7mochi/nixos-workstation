@@ -8,14 +8,22 @@
       projectRootFile = "flake.nix";
 
       programs = {
-        nixfmt.enable = true;
         deadnix = {
           enable = true;
           no-lambda-pattern-names = true;
         };
-        statix.enable = true;
+        dos2unix.enable = true;
         fish_indent.enable = true;
+        json-sort.enable = true;
+        jsonfmt.enable = true;
+        just.enable = true;
         kdlfmt.enable = true;
+        nixfmt.enable = true;
+        shellcheck.enable = true;
+        shfmt.enable = true;
+        statix.enable = true;
+        taplo.enable = true;
+        yamlfmt.enable = true;
       };
 
       settings = {
@@ -26,6 +34,7 @@
         };
         global.excludes = [
           ".envrc"
+          "**/.envrc"
           ".sops.yaml"
           "secrets/*"
           "flake.lock"
