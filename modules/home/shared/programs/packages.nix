@@ -181,6 +181,7 @@
           fd
           fzf
           gh-dash
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.hdsentinel
           hyperfine
           ilspycmd
           jq

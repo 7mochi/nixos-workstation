@@ -22,6 +22,7 @@ let
   ];
 
   perSystem = [
+    "hdsentinel"
     "retrogecko"
     "power-bomberman"
   ];
