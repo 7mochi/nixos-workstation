@@ -7,7 +7,7 @@
     {
       home = {
         packages = [
-          (inputs.nix-jetbrains-plugins.lib.buildIdeWithPlugins pkgs "idea" [
+          (inputs.nix-jetbrains-plugins.lib.buildIdeWithPlugins pkgs pkgs.intellij-idea [
             "izhangzhihao.rainbow.brackets"
             "com.junkfactory.tokyodark"
             "String Manipulation"
@@ -16,7 +16,7 @@
             "org.mvnsearch.plugins.justPlugin"
           ])
 
-          (inputs.nix-jetbrains-plugins.lib.buildIdeWithPlugins pkgs "rider" [
+          (inputs.nix-jetbrains-plugins.lib.buildIdeWithPlugins pkgs pkgs.rider [
             "com.junkfactory.tokyodark"
             "String Manipulation"
             "com.github.copilot"
