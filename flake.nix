@@ -31,6 +31,7 @@
       url = "github:adamdunkels/deslop-text";
       flake = false;
     };
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -9,6 +9,8 @@ in
     { identity, ... }:
 
     {
+      imports = [ inputs.determinate.nixosModules.default ];
+
       nixpkgs.config.allowUnfreePredicate = pkgsPolicy.predicate pkgsPolicy.system;
       nixpkgs.config.allowInsecurePredicate = pkgsPolicy.predicate pkgsPolicy.insecure;
 

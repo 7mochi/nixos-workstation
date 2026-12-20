@@ -13,6 +13,8 @@
 
       nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
+      determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
+
       pkgs-by-name-for-flake-parts.url = "github:drupol/pkgs-by-name-for-flake-parts";
 
       flake-parts = {
