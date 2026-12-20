@@ -202,7 +202,6 @@
           mailpit
           nh
           ninja
-          nix-index
           nix-output-monitor
           nvd
           inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.command-code
