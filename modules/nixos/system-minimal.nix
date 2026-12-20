@@ -7,6 +7,7 @@
       "keyring"
       "local-packages"
       "locale"
+      "motd"
       "networking"
       "nix"
       "packages"
