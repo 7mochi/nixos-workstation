@@ -34,6 +34,13 @@
         check-yaml.enable = true;
         commitizen.enable = true;
         detect-private-keys.enable = true;
+        end-of-file-fixer = {
+          enable = true;
+          excludes = [
+            "^secrets/"
+            "flake\\.lock$"
+          ];
+        };
         eval-hosts = {
           enable = true;
           entry = lib.getExe (
@@ -80,6 +87,13 @@
           excludes = [
             "\\.pub$"
             "^secrets/.*"
+          ];
+        };
+        trim-trailing-whitespace = {
+          enable = true;
+          excludes = [
+            "^secrets/"
+            "flake\\.lock$"
           ];
         };
       };

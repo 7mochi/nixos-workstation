@@ -3,6 +3,9 @@ set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 flake := "path:$HOME/Documents/nixos-workstation"
 host := env_var_or_default("NIXOS_HOST", "workstation")
 
+default:
+    @just --list
+
 fmt:
     nix fmt
 
@@ -14,6 +17,9 @@ pre:
 
 check:
     nix flake check --no-build {{flake}}
+
+hooks:
+    nix develop -c pre-commit run --all-files
 
 dry-build:
     nix build {{flake}}#nixosConfigurations.{{host}}.config.system.build.toplevel --dry-run
@@ -46,3 +52,12 @@ outputs:
 
 windows:
     niri msg windows
+
+clean:
+    nh clean all
+
+sops-edit file:
+    sops secrets/{{file}}
+
+sops-rekey:
+    find secrets -name '*.yaml' -exec sops updatekeys {} \;
