@@ -28,8 +28,11 @@
         ];
         # AMDGPU's default GTT size is half of RAM (8 GB on 16 GB). PengVIn
         # fails with "Not enough memory for command submission" below 14 GB.
+        # mitigations=off disables CPU vulnerability mitigations to speed up
+        # this CPU-bound game.
         kernelParams = [
           "amdgpu.gttsize=14336"
+          "mitigations=off"
         ];
         extraModulePackages = [ ];
 
