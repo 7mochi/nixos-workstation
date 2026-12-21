@@ -1,10 +1,14 @@
 {
   bison,
+  coreutils,
   expat,
   fetchFromGitLab,
   fetchgit,
   flex,
+  git,
   glslang,
+  gnused,
+  jq,
   lib,
   libdrm,
   libx11,
@@ -16,6 +20,7 @@
   libxxf86vm,
   meson,
   ninja,
+  nix-prefetch-git,
   pkg-config,
   python3,
   python3Packages,
@@ -25,6 +30,7 @@
   wayland,
   wayland-protocols,
   wayland-scanner,
+  writeShellApplication,
   xorgproto,
   zlib,
   zstd,
@@ -34,8 +40,42 @@ let
   pname = "pengvin-radv";
   version = "26.3.1";
 
-  # The PengVIn source carries the RADV patch, and its own checks expect the
-  # pin and build options of this exact commit.
+  updateScriptBin = writeShellApplication {
+    name = "update-pengvin-radv";
+    runtimeInputs = [
+      coreutils
+      git
+      gnused
+      jq
+      nix-prefetch-git
+    ];
+    text = ''
+      cd "$(git rev-parse --show-toplevel)"
+      FILE="pkgs/pengvin-radv/package.nix"
+      URL="https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b"
+
+      rev="$(git ls-remote "$URL" HEAD | cut -f1)"
+      info="$(nix-prefetch-git --quiet --url "$URL" --rev "$rev")"
+      path="$(printf '%s\n' "$info" | jq -r .path)"
+      hash="$(printf '%s\n' "$info" | jq -r .hash)"
+
+      radv_rs="$path/crates/pengvin-core/src/radv.rs"
+      tag="$(sed -n 's/^pub const TAG: &str = "\(.*\)";/\1/p' "$radv_rs")"
+      commit="$(sed -n 's/^pub const COMMIT: &str = "\(.*\)";/\1/p' "$radv_rs")"
+      version="''${tag#mesa-}"
+      mesa_url="https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/archive.tar.gz?sha=''${tag}"
+      mesa_hash="$(nix hash convert --hash-algo sha256 --to sri "$(nix-prefetch-url --unpack "$mesa_url")")"
+
+      sed -i -E "s|^  version = \"[^\"]+\";|  version = \"$version\";|" "$FILE"
+      sed -i -E "/pengvinSrc = fetchgit \{/,/\};/ s|^    hash = \"[^\"]+\";|    hash = \"$hash\";|" "$FILE"
+      sed -i -E "/pengvinSrc = fetchgit \{/,/\};/ s|^    rev = \"[^\"]+\";|    rev = \"$rev\";|" "$FILE"
+      sed -i -E "s|^  mesaCommit = \"[^\"]+\";|  mesaCommit = \"$commit\";|" "$FILE"
+      sed -i -E "/src = fetchFromGitLab \{/,/\};/ s|^    hash = \"[^\"]+\";|    hash = \"$mesa_hash\";|" "$FILE"
+    '';
+  };
+
+  updateScript = [ "${updateScriptBin}/bin/update-pengvin-radv" ];
+
   pengvinSrc = fetchgit {
     hash = "sha256-+ActWcf2rV1nOIIDdbHGiRLF94sw0rfBeuM0vv3Jc4s=";
     rev = "bd66bedcb0c35edd55cee7e90a3a0a9e207dce47";
@@ -132,6 +172,7 @@ stdenv.mkDerivation {
     python3Packages.packaging
     wayland-scanner
   ];
+  passthru.updateScript = updateScript;
   patches = [ "${pengvinSrc}/patches/mesa.patch" ];
   postInstall = ''
     printf '%s\n' '{"tree":"${mesaCommit}","pin":"${mesaCommit} ${patchHash}","options":"${options}","probe_schema":1135371549203057475}' > "$out/.pengvin.json"

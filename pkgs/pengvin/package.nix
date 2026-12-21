@@ -1,9 +1,13 @@
 {
   copyDesktopItems,
+  coreutils,
   dbus,
   fetchgit,
   fontconfig,
+  git,
   glslang,
+  gnused,
+  jq,
   lib,
   libX11,
   libXcursor,
@@ -16,6 +20,7 @@
   makeDesktopItem,
   makeRustPlatform,
   makeWrapper,
+  nix-prefetch-git,
   pengvin-radv,
   pipewire,
   pkg-config,
@@ -23,12 +28,42 @@
   sqlite,
   vulkan-loader,
   wayland,
+  writeShellApplication,
   zstd,
 }:
 
 let
   pname = "pengvin";
   version = "0.3.0-unstable-2026-12-19";
+
+  updateScriptBin = writeShellApplication {
+    name = "update-pengvin";
+    runtimeInputs = [
+      coreutils
+      git
+      gnused
+      jq
+      nix-prefetch-git
+    ];
+    text = ''
+      cd "$(git rev-parse --show-toplevel)"
+      FILE="pkgs/pengvin/package.nix"
+      URL="https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b"
+
+      rev="$(git ls-remote "$URL" HEAD | cut -f1)"
+      info="$(nix-prefetch-git --quiet --url "$URL" --rev "$rev")"
+      path="$(printf '%s\n' "$info" | jq -r .path)"
+      hash="$(printf '%s\n' "$info" | jq -r .hash)"
+      date="$(printf '%s\n' "$info" | jq -r .date | cut -dT -f1)"
+      version="$(sed -n '/^\[workspace\.package\]/,/^\[/p' "$path/Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p')-unstable-$date"
+
+      sed -i -E "s|^  version = \"[^\"]+\";|  version = \"$version\";|" "$FILE"
+      sed -i -E "s|^    hash = \"[^\"]+\";|    hash = \"$hash\";|" "$FILE"
+      sed -i -E "s|^    rev = \"[^\"]+\";|    rev = \"$rev\";|" "$FILE"
+    '';
+  };
+
+  updateScript = [ "${updateScriptBin}/bin/update-pengvin" ];
 
   src = fetchgit {
     hash = "sha256-+ActWcf2rV1nOIIDdbHGiRLF94sw0rfBeuM0vv3Jc4s=";
@@ -43,7 +78,7 @@ let
 
   desktopItem = makeDesktopItem {
     categories = [ "Game" ];
-    comment = "Set up and run the title";
+    comment = "Setup and run the title";
     desktopName = "PengVIn";
     exec = "${pname} gui";
     icon = pname;
@@ -77,14 +112,12 @@ rustPlatform.buildRustPackage {
     pkg-config
     (lib.getBin glslang)
   ];
+  passthru.updateScript = updateScript;
   postInstall = ''
         install -Dm644 crates/pengvin-gui/assets/icon-256.png $out/share/icons/hicolor/256x256/apps/pengvin.png
         install -Dm644 udev/70-dualsense.rules $out/lib/udev/rules.d/70-dualsense.rules
         install -Dm644 config.example.toml $out/share/pengvin/config.example.toml
 
-        # Vulkan, EGL/GL, Wayland/X11, PulseAudio, PipeWire, D-Bus and fontconfig
-        # are all loaded with dlopen(), so the dynamic linker needs their store
-        # paths on LD_LIBRARY_PATH.
         wrapProgram $out/bin/pengvin \
           --prefix LD_LIBRARY_PATH : ${
             lib.makeLibraryPath [
