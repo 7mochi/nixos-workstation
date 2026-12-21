@@ -10,7 +10,7 @@
 
 let
   pname = "osu-lazer-torii-appimage";
-  version = "2026.1210.0-torii";
+  version = "2026.1220.1-torii";
 
   meta = {
     description = "Torii osu! client (osu!lazer fork)";
