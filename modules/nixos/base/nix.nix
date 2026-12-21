@@ -34,6 +34,7 @@ in
           experimental-features = [
             "nix-command"
             "flakes"
+            "pipe-operators"
           ];
           fallback = true;
           keep-going = true;
@@ -44,6 +45,7 @@ in
             "@wheel"
             identity.username
           ];
+          warn-dirty = false;
         };
       };
       nixpkgs.config.allowInsecurePredicate = pkgsPolicy.predicate pkgsPolicy.insecure;
