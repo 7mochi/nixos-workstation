@@ -1,8 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 
 {
   perSystem =
-    { pkgs, self', ... }:
+    {
+      pkgs,
+      self',
+      ...
+    }:
     let
       hosts = config.flake.nixosConfigurations;
       hostName = builtins.head (builtins.attrNames hosts);
@@ -18,15 +26,16 @@
 
       updatePkgs = pkgs.writeShellApplication {
         name = "update-pkgs";
-        runtimeInputs = [
-          pkgs.nix
-          pkgs.nix-update
-        ];
+        runtimeInputs = [ pkgs.nix-update ];
         text = ''
           if [[ ! -f flake.nix ]]; then
             echo "update-pkgs: run this from the repository root" >&2
             exit 1
           fi
+
+          # Keep the helper's impure `<nixpkgs>` lookups on the flake's nixpkgs
+          # and avoid probing missing root channels.
+          export NIX_PATH="nixpkgs=flake:nixpkgs"
 
           ${lib.concatMapStrings (name: ''
             echo "==> ${name}"

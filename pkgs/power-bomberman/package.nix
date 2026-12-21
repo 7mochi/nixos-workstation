@@ -16,7 +16,6 @@
   libgpg-error,
   libxcb,
   makeDesktopItem,
-  nix,
   patchelf,
   stdenv,
   symlinkJoin,
@@ -47,7 +46,6 @@ let
       gnugrep
       gnused
       jq
-      nix
     ];
     text = ''
       cd "$(git rev-parse --show-toplevel)"
