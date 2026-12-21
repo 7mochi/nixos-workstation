@@ -166,7 +166,6 @@
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.osu-lazer-torii-appimage
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.retrogecko
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.power-bomberman
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.citron-nextendo
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.tenkaichi3decomp
           inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pengvin
 

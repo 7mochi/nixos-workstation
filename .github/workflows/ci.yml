@@ -43,7 +43,6 @@ jobs:
       - name: Build custom packages
         run: |
           nix build --no-link \
-            .#checks.x86_64-linux.citron-nextendo \
             .#checks.x86_64-linux.ctr-nitro-fueled-appimage \
             .#checks.x86_64-linux.osu-lazer-torii-appimage \
             .#checks.x86_64-linux.power-bomberman \
