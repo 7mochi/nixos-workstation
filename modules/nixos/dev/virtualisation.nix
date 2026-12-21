@@ -17,11 +17,11 @@ _:
       # workaround as https://github.com/NixOS/nixpkgs/pull/576879.
       patchelf_0_15_2 = pkgs.patchelf.overrideAttrs (
         finalAttrs: _: {
-          version = "0.15.2";
           src = pkgs.fetchurl {
-            url = "https://github.com/NixOS/patchelf/releases/download/${finalAttrs.version}/patchelf-${finalAttrs.version}.tar.bz2";
             hash = "sha256-F3RfVkFZyOIo/EEtplogSLhGxLa0Igt3y/IkFuAvLXw=";
+            url = "https://github.com/NixOS/patchelf/releases/download/${finalAttrs.version}/patchelf-${finalAttrs.version}.tar.bz2";
           };
+          version = "0.15.2";
         }
       );
       vmwarePackage = pkgs.vmware-workstation.overrideAttrs (old: {
@@ -42,7 +42,8 @@ _:
       # https://github.com/NixOS/nixpkgs/issues/575192
       # Upstream fix in progress: https://github.com/NixOS/nixpkgs/pull/578004
       boot.extraModulePackages = lib.mkForce [ vmwareModules ];
-
+      environment.etc."virtio-win.iso".source = pkgs.virtio-win.src;
+      programs.virt-manager.enable = true;
       virtualisation = {
         libvirtd = {
           enable = true;
@@ -55,9 +56,5 @@ _:
           package = vmwarePackage;
         };
       };
-
-      programs.virt-manager.enable = true;
-
-      environment.etc."virtio-win.iso".source = pkgs.virtio-win.src;
     };
 }

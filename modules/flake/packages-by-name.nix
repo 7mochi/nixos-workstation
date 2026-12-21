@@ -4,8 +4,6 @@ let
   directory = ../../pkgs;
 in
 {
-  imports = [ inputs.pkgs-by-name-for-flake-parts.flakeModule ];
-
   flake.modules.nixos.local-packages = _: {
     nixpkgs.overlays = [
       (final: _prev: {
@@ -13,7 +11,7 @@ in
       })
     ];
   };
-
+  imports = [ inputs.pkgs-by-name-for-flake-parts.flakeModule ];
   perSystem = {
     pkgsDirectory = directory;
   };

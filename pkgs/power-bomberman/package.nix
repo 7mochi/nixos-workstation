@@ -1,28 +1,28 @@
 {
-  lib,
-  stdenv,
-  fetchurl,
-  patchelf,
   autoPatchelfHook,
-  makeDesktopItem,
-  writers,
-  symlinkJoin,
+  coreutils,
+  curl,
+  e2fsprogs,
+  fetchurl,
+  gawk,
+  git,
+  gmp,
+  gnugrep,
+  gnused,
+  jq,
+  lib,
   libGL,
   libX11,
-  libxcb,
-  zlib,
-  gmp,
   libgpg-error,
-  e2fsprogs,
-  writeShellApplication,
-  curl,
-  git,
-  jq,
+  libxcb,
+  makeDesktopItem,
   nix,
-  gnused,
-  coreutils,
-  gnugrep,
-  gawk,
+  patchelf,
+  stdenv,
+  symlinkJoin,
+  writeShellApplication,
+  writers,
+  zlib,
 }:
 
 let
@@ -33,8 +33,8 @@ let
     description = "Power Bomberman ${version}";
     homepage = "https://www.bombermanboard.com/viewtopic.php?t=1925";
     license = lib.licenses.unfree;
-    platforms = [ "x86_64-linux" ];
     mainProgram = pname;
+    platforms = [ "x86_64-linux" ];
   };
 
   updateScriptBin = writeShellApplication {
@@ -69,17 +69,17 @@ let
 
   # https://www.bombermanboard.com/viewtopic.php?t=1925
   src = fetchurl {
-    url = "https://drive.usercontent.google.com/download?id=17OP_OZgxsUdu_np7Pcq5muuQUC0tvAG4&export=download&confirm=t";
     hash = "sha256-6G9Ac9Dl6kiFxQFrVRXD9NweEZNZ8kROVxH4/TxYqL4=";
+    url = "https://drive.usercontent.google.com/download?id=17OP_OZgxsUdu_np7Pcq5muuQUC0tvAG4&export=download&confirm=t";
   };
 
   desktopItem = makeDesktopItem {
-    name = pname;
+    categories = [ "Game" ];
+    comment = "Power Bomberman ${version}";
+    desktopName = "Power Bomberman";
     exec = pname;
     icon = "power-bomberman";
-    desktopName = "Power Bomberman";
-    comment = "Power Bomberman ${version}";
-    categories = [ "Game" ];
+    name = pname;
   };
 
   launcher = writers.writeBashBin pname ''
@@ -102,24 +102,6 @@ let
       src
       meta
       ;
-
-    nativeBuildInputs = [
-      # patchelf 0.19.2 aborts with `splitIndex == -1` on this ELF after
-      # changing the interpreter and RPATH. Pin 0.15.2 until
-      # https://github.com/NixOS/patchelf/issues/674 is fixed, same workaround
-      # as https://github.com/NixOS/nixpkgs/pull/576879
-      (patchelf.overrideAttrs (
-        finalAttrs: _: {
-          version = "0.15.2";
-          src = fetchurl {
-            url = "https://github.com/NixOS/patchelf/releases/download/${finalAttrs.version}/patchelf-${finalAttrs.version}.tar.bz2";
-            hash = "sha256-F3RfVkFZyOIo/EEtplogSLhGxLa0Igt3y/IkFuAvLXw=";
-          };
-        }
-      ))
-      autoPatchelfHook
-    ];
-
     buildInputs = [
       libGL
       libX11
@@ -129,20 +111,13 @@ let
       libgpg-error
       e2fsprogs
     ];
-
-    runtimeDependencies = [
-      e2fsprogs
-    ];
-
-    dontStrip = true;
-    dontUnpack = true;
-
     buildPhase = ''
       runHook preBuild
       tar -xzf $src
       runHook postBuild
     '';
-
+    dontStrip = true;
+    dontUnpack = true;
     installPhase = ''
       runHook preInstall
       mkdir -p $out
@@ -150,6 +125,25 @@ let
       install -Dm644 assets/icon.png $out/share/icons/hicolor/256x256/apps/power-bomberman.png
       runHook postInstall
     '';
+    nativeBuildInputs = [
+      # patchelf 0.19.2 aborts with `splitIndex == -1` on this ELF after
+      # changing the interpreter and RPATH. Pin 0.15.2 until
+      # https://github.com/NixOS/patchelf/issues/674 is fixed, same workaround
+      # as https://github.com/NixOS/nixpkgs/pull/576879
+      (patchelf.overrideAttrs (
+        finalAttrs: _: {
+          src = fetchurl {
+            hash = "sha256-F3RfVkFZyOIo/EEtplogSLhGxLa0Igt3y/IkFuAvLXw=";
+            url = "https://github.com/NixOS/patchelf/releases/download/${finalAttrs.version}/patchelf-${finalAttrs.version}.tar.bz2";
+          };
+          version = "0.15.2";
+        }
+      ))
+      autoPatchelfHook
+    ];
+    runtimeDependencies = [
+      e2fsprogs
+    ];
   };
 in
 (symlinkJoin {

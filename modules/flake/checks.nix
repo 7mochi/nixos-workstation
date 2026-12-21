@@ -16,8 +16,6 @@
     in
     {
       checks = {
-        "nixos-${hostName}" = host.config.system.build.toplevel;
-
         check-secrets =
           pkgs.runCommand "check-secrets"
             {
@@ -61,7 +59,25 @@
               [ "$status" -eq 0 ]
               touch $out
             '';
-
+        fwupd-refresh-polkit-ordering =
+          let
+            fwupdRefresh = host.config.systemd.services.fwupd-refresh;
+          in
+          pkgs.runCommand "check-fwupd-refresh-polkit-ordering" { } ''
+            ${
+              if builtins.elem "polkit.service" fwupdRefresh.wants then
+                "true"
+              else
+                "echo 'fwupd-refresh.service should want polkit.service' >&2; exit 1"
+            }
+            ${
+              if builtins.elem "polkit.service" fwupdRefresh.after then
+                "true"
+              else
+                "echo 'fwupd-refresh.service should start after polkit.service' >&2; exit 1"
+            }
+            touch $out
+          '';
         niri-no-app-workflows =
           pkgs.runCommand "check-niri-no-app-workflows"
             {
@@ -98,26 +114,7 @@
 
               touch $out
             '';
-
-        fwupd-refresh-polkit-ordering =
-          let
-            fwupdRefresh = host.config.systemd.services.fwupd-refresh;
-          in
-          pkgs.runCommand "check-fwupd-refresh-polkit-ordering" { } ''
-            ${
-              if builtins.elem "polkit.service" fwupdRefresh.wants then
-                "true"
-              else
-                "echo 'fwupd-refresh.service should want polkit.service' >&2; exit 1"
-            }
-            ${
-              if builtins.elem "polkit.service" fwupdRefresh.after then
-                "true"
-              else
-                "echo 'fwupd-refresh.service should start after polkit.service' >&2; exit 1"
-            }
-            touch $out
-          '';
+        "nixos-${hostName}" = host.config.system.build.toplevel;
         package-platforms =
           if unavailable == [ ] then
             pkgs.runCommand "check-package-platforms" { } "touch $out"

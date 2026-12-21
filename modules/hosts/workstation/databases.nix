@@ -20,14 +20,8 @@ _:
       };
 
       systemd.services.mysql-set-root-password = {
-        description = "Set the MariaDB root password";
         after = [ "mysql.service" ];
-        wants = [ "mysql.service" ];
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
+        description = "Set the MariaDB root password";
         script = ''
           ${config.services.mysql.package}/bin/mariadb -u root -e "
             ALTER USER 'root'@'localhost'
@@ -35,6 +29,12 @@ _:
               OR unix_socket;
           "
         '';
+        serviceConfig = {
+          RemainAfterExit = true;
+          Type = "oneshot";
+        };
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "mysql.service" ];
       };
     };
 }

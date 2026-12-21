@@ -10,9 +10,9 @@ in
 {
   flake.ci.matrix = [
     {
-      name = "nixos-${hostName}";
-      attr = "nixosConfigurations.${hostName}.config.system.build.toplevel";
       inherit system;
+      attr = "nixosConfigurations.${hostName}.config.system.build.toplevel";
+      name = "nixos-${hostName}";
     }
   ]
   ++ map (name: {

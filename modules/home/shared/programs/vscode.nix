@@ -12,9 +12,8 @@
     {
       programs.vscode = {
         enable = true;
-        package = pkgs.vscode;
         mutableExtensionsDir = false;
-
+        package = pkgs.vscode;
         profiles.default.extensions = [
           # nixpkgs (pkgs.vscode-extensions)
           pkgs.vscode-extensions.biomejs.biome
@@ -38,10 +37,9 @@
           (marketplace "cschlosser" "doxdocgen")
           (marketplace "tboox" "xmake-vscode")
         ];
-
         profiles.default.userSettings = {
-          "workbench.colorTheme" = "Tokyo Night";
           "go.lintTool" = "golangci-lint";
+          "workbench.colorTheme" = "Tokyo Night";
         };
       };
     };

@@ -9,13 +9,6 @@ _:
       tomlFormat = pkgs.formats.toml { };
     in
     {
-      programs.starship = {
-        enable = true;
-        enableFishIntegration = true;
-      };
-
-      xdg.configFile."starship/base.toml".source = tomlFormat.generate "starship-base.toml" baseConfig;
-
       home.activation.applyNoctaliaStarshipPalette = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         base_file="$HOME/.config/starship/base.toml"
         palette_file="$HOME/.cache/noctalia/starship-palette.toml"
@@ -41,5 +34,10 @@ _:
           rm -f "$tmp_file"
         fi
       '';
+      programs.starship = {
+        enable = true;
+        enableFishIntegration = true;
+      };
+      xdg.configFile."starship/base.toml".source = tomlFormat.generate "starship-base.toml" baseConfig;
     };
 }

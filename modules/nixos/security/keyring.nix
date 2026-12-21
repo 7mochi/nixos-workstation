@@ -5,8 +5,6 @@ _:
     { pkgs, ... }:
 
     {
-      services.gnome.gnome-keyring.enable = true;
-
       environment.systemPackages = with pkgs; [
         age
         libsecret
@@ -15,5 +13,6 @@ _:
         sops
         ssh-to-age
       ];
+      services.gnome.gnome-keyring.enable = true;
     };
 }

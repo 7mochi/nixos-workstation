@@ -1,36 +1,36 @@
 {
-  lib,
-  stdenv,
-  fetchzip,
-  patchelf,
-  writers,
-  makeDesktopItem,
-  symlinkJoin,
   alsa-lib,
   dbus,
+  fetchzip,
   gtk3,
+  lib,
+  libX11,
+  libXScrnSaver,
+  libXcursor,
+  libXext,
+  libXfixes,
+  libXi,
+  libXrandr,
+  libXtst,
   libayatana-appindicator,
   libdecor,
   libdrm,
   libgbm,
   libglvnd,
   libpulseaudio,
+  libxcb,
+  libxkbcommon,
+  makeDesktopItem,
   mesa,
+  nix-update-script,
+  patchelf,
   pipewire,
+  stdenv,
+  symlinkJoin,
   systemd,
   vulkan-loader,
   wayland,
-  libX11,
-  libxcb,
-  libXcursor,
-  libXext,
-  libXfixes,
-  libXi,
-  libXrandr,
-  libXScrnSaver,
-  libXtst,
-  libxkbcommon,
-  nix-update-script,
+  writers,
 }:
 
 let
@@ -41,16 +41,16 @@ let
     description = "Dragon Ball Z: Budokai Tenkaichi 3 decompilation port (requires a disc image)";
     homepage = "https://github.com/z3xox/Tenkaichi3Decomp";
     license = lib.licenses.agpl3Plus;
-    platforms = [ "x86_64-linux" ];
     mainProgram = pname;
+    platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 
   updateScript = nix-update-script { extraArgs = [ "--flake" ]; };
 
   src = fetchzip {
-    url = "https://github.com/z3xox/Tenkaichi3Decomp/releases/download/v${version}/Tenkaichi3Decomp-linux-x64.zip";
     hash = "sha256-5LRJFPgGCEkUxGJKynELCQQpqk/XBIkwJuXUfS2XCgM=";
+    url = "https://github.com/z3xox/Tenkaichi3Decomp/releases/download/v${version}/Tenkaichi3Decomp-linux-x64.zip";
   };
 
   runtimeLibs = lib.makeLibraryPath [
@@ -81,11 +81,11 @@ let
   ];
 
   desktopItem = makeDesktopItem {
-    name = pname;
-    exec = pname;
-    desktopName = "Tenkaichi 3 Decomp";
-    comment = "Dragon Ball Z: Budokai Tenkaichi 3 PC port";
     categories = [ "Game" ];
+    comment = "Dragon Ball Z: Budokai Tenkaichi 3 PC port";
+    desktopName = "Tenkaichi 3 Decomp";
+    exec = pname;
+    name = pname;
   };
 
   launcher = writers.writeBashBin pname ''

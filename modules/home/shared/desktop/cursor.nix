@@ -9,35 +9,32 @@ _:
       cursorSize = 22;
     in
     {
+      dconf.settings."org/gnome/desktop/interface" = {
+        cursor-size = cursorSize;
+        cursor-theme = cursorTheme;
+      };
       home.pointerCursor = {
-        package = pkgs.bibata-cursors;
-        name = cursorTheme;
-        size = cursorSize;
         enable = true;
         gtk.enable = true;
+        name = cursorTheme;
+        package = pkgs.bibata-cursors;
+        size = cursorSize;
         x11.enable = true;
       };
-
       home.sessionVariables = {
-        XCURSOR_THEME = cursorTheme;
         XCURSOR_SIZE = toString cursorSize;
+        XCURSOR_THEME = cursorTheme;
       };
-
       programs.niri.settings = {
         cursor = {
-          theme = cursorTheme;
           size = cursorSize;
+          theme = cursorTheme;
         };
 
         environment = {
-          XCURSOR_THEME = cursorTheme;
           XCURSOR_SIZE = toString cursorSize;
+          XCURSOR_THEME = cursorTheme;
         };
-      };
-
-      dconf.settings."org/gnome/desktop/interface" = {
-        cursor-theme = cursorTheme;
-        cursor-size = cursorSize;
       };
     };
 }

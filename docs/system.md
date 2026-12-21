@@ -209,8 +209,7 @@ engine as the base for the AG mod.
 `hlds engine rehlds` forces `BRANCH=legacy` and copies the pinned ReHLDS
 `engine_i486.so` over the image's engine in the container before startup.
 `hlds branch public` with ReHLDS active switches back to `ENGINE=stock` so the
-configuration stays valid. ReHLDS is packaged in `pkgs/rehlds`; `just
-update-pkgs` updates it, or edit the version and hash there and rebuild.
+configuration stays valid. ReHLDS is packaged in `pkgs/rehlds`; `just update-pkgs` updates it, or edit the version and hash there and rebuild.
 ReHLDS has no effect on configs or mods.
 
 `hlds logs` uses `journalctl CONTAINER_NAME=hlds -f $argv[2..-1]`, so
@@ -264,8 +263,7 @@ docker exec -it hlds sh
 ```
 
 `docker exec` is useful for inspecting the running container, but it is not a
-place to make persistent changes. The unit journal (`journalctl -u
-docker-hlds`) records systemd events; the container's own output is under
+place to make persistent changes. The unit journal (`journalctl -u docker-hlds`) records systemd events; the container's own output is under
 `CONTAINER_NAME=hlds` because Docker uses the journald log driver.
 
 Connect from another machine on the LAN with the workstation address:

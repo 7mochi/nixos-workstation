@@ -34,41 +34,41 @@ _:
       '';
 
       spring = stiffness: {
-        damping-ratio = 1.0;
         inherit stiffness;
+        damping-ratio = 1.0;
         epsilon = 0.0001;
       };
     in
     {
       programs.niri.settings.animations = {
-        workspace-switch.kind.spring = spring 1000;
-        horizontal-view-movement.kind.spring = spring 1000;
-        window-movement.kind.spring = spring 1000;
-        window-resize.kind.spring = spring 1000;
-        overview-open-close.kind.spring = spring 850;
-        window-open = {
-          kind.easing = {
-            duration-ms = 300;
-            curve = "ease-out-cubic";
-          };
-          custom-shader = windowOpenShader;
-        };
-        window-close = {
-          kind.easing = {
-            duration-ms = 200;
-            curve = "ease-out-quad";
-          };
-          custom-shader = windowCloseShader;
-        };
         config-notification-open-close.kind.spring = {
           damping-ratio = 0.95;
-          stiffness = 900;
           epsilon = 0.001;
+          stiffness = 900;
         };
+        horizontal-view-movement.kind.spring = spring 1000;
+        overview-open-close.kind.spring = spring 850;
         screenshot-ui-open.kind.easing = {
-          duration-ms = 200;
           curve = "ease-out-quad";
+          duration-ms = 200;
         };
+        window-close = {
+          custom-shader = windowCloseShader;
+          kind.easing = {
+            curve = "ease-out-quad";
+            duration-ms = 200;
+          };
+        };
+        window-movement.kind.spring = spring 1000;
+        window-open = {
+          custom-shader = windowOpenShader;
+          kind.easing = {
+            curve = "ease-out-cubic";
+            duration-ms = 300;
+          };
+        };
+        window-resize.kind.spring = spring 1000;
+        workspace-switch.kind.spring = spring 1000;
       };
     };
 }

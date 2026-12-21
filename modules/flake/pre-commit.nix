@@ -12,11 +12,6 @@
     }:
     {
       pre-commit.settings.hooks = {
-        treefmt.enable = true;
-        markdownlint = {
-          enable = true;
-          settings.configuration.MD013 = false;
-        };
         check-added-large-files = {
           enable = true;
           excludes = [
@@ -77,6 +72,10 @@
           pass_filenames = false;
         };
         forbid-new-submodules.enable = true;
+        markdownlint = {
+          enable = true;
+          settings.configuration.MD013 = false;
+        };
         nixf-diagnose.enable = true;
         pre-commit-hook-ensure-sops = {
           enable = true;
@@ -89,6 +88,7 @@
             "^secrets/.*"
           ];
         };
+        treefmt.enable = true;
         trim-trailing-whitespace = {
           enable = true;
           excludes = [

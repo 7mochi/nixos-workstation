@@ -8,10 +8,8 @@
       zword = inputs.zword.packages.${pkgs.stdenv.hostPlatform.system}.zword;
     in
     {
-      home.sessionVariables.SUPERPOWERS_DISABLE_TELEMETRY = "true";
-
       home.packages = [ pkgs.mcp-nixos ];
-
+      home.sessionVariables.SUPERPOWERS_DISABLE_TELEMETRY = "true";
       xdg.configFile = {
         "opencode/opencode.json".text = ''
           {

@@ -41,14 +41,13 @@
     in
     {
       apps = {
-        vm = {
-          type = "app";
-          program = "${host.config.system.build.vm}/bin/run-${hostName}-vm";
-        };
-
         update-pkgs = {
-          type = "app";
           program = "${updatePkgs}/bin/update-pkgs";
+          type = "app";
+        };
+        vm = {
+          program = "${host.config.system.build.vm}/bin/run-${hostName}-vm";
+          type = "app";
         };
       };
     };

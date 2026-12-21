@@ -6,6 +6,12 @@ _:
 
     {
       fonts = {
+        fontconfig.defaultFonts = {
+          emoji = [ "Noto Color Emoji" ];
+          monospace = [ "JetBrainsMono Nerd Font" ];
+          sansSerif = [ "Inter" ];
+          serif = [ "Inter" ];
+        };
         packages = with pkgs; [
           inter
           nerd-fonts.jetbrains-mono
@@ -13,13 +19,6 @@ _:
           noto-fonts
           noto-fonts-color-emoji
         ];
-
-        fontconfig.defaultFonts = {
-          serif = [ "Inter" ];
-          sansSerif = [ "Inter" ];
-          monospace = [ "JetBrainsMono Nerd Font" ];
-          emoji = [ "Noto Color Emoji" ];
-        };
       };
     };
 }

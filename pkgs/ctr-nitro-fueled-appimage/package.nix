@@ -1,12 +1,12 @@
 {
-  lib,
-  stdenv,
-  fetchurl,
   appimageTools,
   cacert,
-  writers,
+  fetchurl,
+  lib,
   makeDesktopItem,
   nix-update-script,
+  stdenv,
+  writers,
 }:
 
 let
@@ -17,15 +17,15 @@ let
     description = "SacredFire launcher for your own copy of Crash Team Racing: Nitro-Fueled (Online CTR)";
     homepage = "https://github.com/Ryu7w7/OCTR-NitroFueled-PC";
     license = lib.licenses.gpl2Only;
-    platforms = [ "x86_64-linux" ];
     mainProgram = "sacredfire";
+    platforms = [ "x86_64-linux" ];
   };
 
   updateScript = nix-update-script { extraArgs = [ "--flake" ]; };
 
   src = fetchurl {
-    url = "https://github.com/Ryu7w7/OCTR-NitroFueled-PC/releases/download/v${version}/SacredFire-v${version}-x86_64.AppImage";
     hash = "sha256-lqTD2piObo8V9ojNvC3NKNqzLNmjtMGnG4M26FJRXsE=";
+    url = "https://github.com/Ryu7w7/OCTR-NitroFueled-PC/releases/download/v${version}/SacredFire-v${version}-x86_64.AppImage";
   };
 
   iconName = "io.github.sacredfire.Launcher";
@@ -48,11 +48,11 @@ let
   '';
 
   desktopItem = makeDesktopItem {
-    name = "sacredfire";
+    categories = [ "Game" ];
+    desktopName = "SacredFire";
     exec = "sacredfire";
     icon = iconName;
-    desktopName = "SacredFire";
-    categories = [ "Game" ];
+    name = "sacredfire";
   };
 in
 stdenv.mkDerivation {

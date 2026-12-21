@@ -1,29 +1,29 @@
 {
-  lib,
-  fetchgit,
-  rustPackages_1_100,
-  makeRustPlatform,
-  makeDesktopItem,
   copyDesktopItems,
-  makeWrapper,
-  pkg-config,
+  dbus,
+  fetchgit,
+  fontconfig,
   glslang,
-  zstd,
+  lib,
+  libX11,
+  libXcursor,
+  libXi,
+  libXrandr,
+  libglvnd,
+  libpulseaudio,
+  libxcb,
+  libxkbcommon,
+  makeDesktopItem,
+  makeRustPlatform,
+  makeWrapper,
+  pengvin-radv,
+  pipewire,
+  pkg-config,
+  rustPackages_1_100,
   sqlite,
   vulkan-loader,
-  libpulseaudio,
-  pipewire,
-  dbus,
-  fontconfig,
-  libglvnd,
   wayland,
-  libxkbcommon,
-  libX11,
-  libxcb,
-  libXcursor,
-  libXrandr,
-  libXi,
-  pengvin-radv,
+  zstd,
 }:
 
 let
@@ -31,9 +31,9 @@ let
   version = "0.3.0-unstable-2026-12-19";
 
   src = fetchgit {
-    url = "https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b";
-    rev = "bd66bedcb0c35edd55cee7e90a3a0a9e207dce47";
     hash = "sha256-+ActWcf2rV1nOIIDdbHGiRLF94sw0rfBeuM0vv3Jc4s=";
+    rev = "bd66bedcb0c35edd55cee7e90a3a0a9e207dce47";
+    url = "https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b";
   };
 
   rustPlatform = makeRustPlatform {
@@ -42,41 +42,41 @@ let
   };
 
   desktopItem = makeDesktopItem {
-    name = pname;
+    categories = [ "Game" ];
+    comment = "Set up and run the title";
+    desktopName = "PengVIn";
     exec = "${pname} gui";
     icon = pname;
-    desktopName = "PengVIn";
-    comment = "Set up and run the title";
-    categories = [ "Game" ];
+    name = pname;
     startupWMClass = pname;
   };
 in
 rustPlatform.buildRustPackage {
   inherit pname version src;
-
-  cargoLock.lockFile = "${src}/Cargo.lock";
-
+  buildInputs = [
+    zstd
+    sqlite
+  ];
   cargoBuildFlags = [
     "-p"
     "pengvin"
   ];
-
+  cargoLock.lockFile = "${src}/Cargo.lock";
+  desktopItems = [ desktopItem ];
   doCheck = false;
-
+  meta = {
+    description = "Native Linux Xbox Series (Scarlett) runtime with D3D12.X translation for AMD RDNA 2/3/4";
+    homepage = "https://radicle.network/nodes/iris.radicle.network/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b";
+    license = lib.licenses.gpl3Plus;
+    mainProgram = pname;
+    platforms = [ "x86_64-linux" ];
+  };
   nativeBuildInputs = [
     copyDesktopItems
     makeWrapper
     pkg-config
     (lib.getBin glslang)
   ];
-
-  buildInputs = [
-    zstd
-    sqlite
-  ];
-
-  desktopItems = [ desktopItem ];
-
   postInstall = ''
         install -Dm644 crates/pengvin-gui/assets/icon-256.png $out/share/icons/hicolor/256x256/apps/pengvin.png
         install -Dm644 udev/70-dualsense.rules $out/lib/udev/rules.d/70-dualsense.rules
@@ -113,12 +113,4 @@ rustPlatform.buildRustPackage {
     fi
     '
   '';
-
-  meta = {
-    description = "Native Linux Xbox Series (Scarlett) runtime with D3D12.X translation for AMD RDNA 2/3/4";
-    homepage = "https://radicle.network/nodes/iris.radicle.network/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b";
-    license = lib.licenses.gpl3Plus;
-    platforms = [ "x86_64-linux" ];
-    mainProgram = pname;
-  };
 }

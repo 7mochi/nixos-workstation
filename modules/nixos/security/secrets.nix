@@ -10,40 +10,40 @@
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
       sops = {
-        validateSopsFiles = true;
-        defaultSopsFile = ../../../secrets/secrets.yaml;
         age = {
-          keyFile = "/var/lib/sops-nix/age_key";
           generateKey = false;
+          keyFile = "/var/lib/sops-nix/age_key";
           sshKeyPaths = [ ];
         };
+        defaultSopsFile = ../../../secrets/secrets.yaml;
         gnupg.sshKeyPaths = [ ];
         secrets = {
-          "opencode-api-key" = {
-            owner = user.name;
-            inherit (user) group;
-            mode = "0440";
-          };
           "commandcode-api-key" = {
-            owner = user.name;
             inherit (user) group;
             mode = "0440";
+            owner = user.name;
           };
           "inferx-api-key" = {
-            owner = user.name;
             inherit (user) group;
             mode = "0440";
-          };
-          "radeon-api-key" = {
             owner = user.name;
-            inherit (user) group;
-            mode = "0440";
           };
           "mullvad-account" = {
             owner = "root";
           };
+          "opencode-api-key" = {
+            inherit (user) group;
+            mode = "0440";
+            owner = user.name;
+          };
           password.neededForUsers = true;
+          "radeon-api-key" = {
+            inherit (user) group;
+            mode = "0440";
+            owner = user.name;
+          };
         };
+        validateSopsFiles = true;
       };
 
       systemd.tmpfiles.rules = [

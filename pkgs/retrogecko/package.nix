@@ -1,37 +1,37 @@
 {
-  lib,
-  stdenv,
-  fetchzip,
-  patchelf,
-  writers,
-  makeDesktopItem,
-  symlinkJoin,
-  mesa,
-  libGL,
-  wayland,
-  libxkbcommon,
-  icu,
-  libX11,
-  libxcb,
-  libXext,
-  libXrandr,
-  libXcursor,
-  libXi,
-  libXfixes,
-  vulkan-loader,
   alsa-lib,
-  pipewire,
-  openssl,
-  libudev-zero,
-  libgdiplus,
-  writeShellApplication,
-  curl,
-  git,
-  jq,
-  nix,
-  gnused,
   coreutils,
+  curl,
+  fetchzip,
+  git,
   gnugrep,
+  gnused,
+  icu,
+  jq,
+  lib,
+  libGL,
+  libX11,
+  libXcursor,
+  libXext,
+  libXfixes,
+  libXi,
+  libXrandr,
+  libgdiplus,
+  libudev-zero,
+  libxcb,
+  libxkbcommon,
+  makeDesktopItem,
+  mesa,
+  nix,
+  openssl,
+  patchelf,
+  pipewire,
+  stdenv,
+  symlinkJoin,
+  vulkan-loader,
+  wayland,
+  writeShellApplication,
+  writers,
 }:
 
 let
@@ -42,8 +42,8 @@ let
     description = "RetroGecko osu! client (titanic.sh)";
     homepage = "https://osu.titanic.sh/forum/23/t/1290/";
     license = lib.licenses.unfree;
-    platforms = [ "x86_64-linux" ];
     mainProgram = "retrogecko";
+    platforms = [ "x86_64-linux" ];
   };
 
   updateScriptBin = writeShellApplication {
@@ -75,10 +75,10 @@ let
 
   src = fetchzip {
     inherit version;
-    pname = "retrogecko-src";
-    url = "https://jvyden.xyz/gex/retro/retrogecko-${version}-linux-x64.zip";
     hash = "sha256-YMa3JxkqmAlMAPckQT3YuPx+tiqOXlWl2YISMiefvso=";
+    pname = "retrogecko-src";
     stripRoot = false;
+    url = "https://jvyden.xyz/gex/retro/retrogecko-${version}-linux-x64.zip";
   };
 
   runtimeLibs = lib.makeLibraryPath [
@@ -106,12 +106,12 @@ let
   rpath = "${stdenv.cc.cc.lib}/lib:\$ORIGIN";
 
   desktopItem = makeDesktopItem {
-    name = "retrogecko";
+    categories = [ "Game" ];
+    comment = "osu! client for titanic.sh";
+    desktopName = "RetroGecko";
     exec = "retrogecko";
     icon = "retrogecko";
-    desktopName = "RetroGecko";
-    comment = "osu! client for titanic.sh";
-    categories = [ "Game" ];
+    name = "retrogecko";
   };
 
   launcher = writers.writeBashBin pname ''
@@ -134,11 +134,6 @@ let
       src
       meta
       ;
-
-    nativeBuildInputs = [ patchelf ];
-
-    dontStrip = true;
-
     buildPhase = ''
       runHook preBuild
       for f in osu! createdump; do
@@ -146,7 +141,7 @@ let
       done
       runHook postBuild
     '';
-
+    dontStrip = true;
     installPhase = ''
       runHook preInstall
       mkdir -p $out/lib/retrogecko
@@ -157,6 +152,7 @@ let
       install -Dm644 osu!.png $out/share/icons/hicolor/256x256/apps/retrogecko.png
       runHook postInstall
     '';
+    nativeBuildInputs = [ patchelf ];
 
   };
 in

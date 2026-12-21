@@ -12,12 +12,12 @@ in
     }:
     {
       home-manager = {
-        useGlobalPkgs = true;
-        useUserPackages = true;
         backupFileExtension = "backup";
         extraSpecialArgs = {
           inherit inputs identity;
         };
+        useGlobalPkgs = true;
+        useUserPackages = true;
         users.${identity.username} = userModule;
       };
     };

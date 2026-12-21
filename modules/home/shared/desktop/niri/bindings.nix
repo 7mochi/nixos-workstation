@@ -18,20 +18,20 @@
       mkDirectionalBinds =
         modifier:
         {
-          left,
           down,
-          up,
+          left,
           right,
+          up,
         }:
         {
-          "${modifier}+Left" = noArg left;
           "${modifier}+Down" = noArg down;
-          "${modifier}+Up" = noArg up;
-          "${modifier}+Right" = noArg right;
           "${modifier}+H" = noArg left;
           "${modifier}+J" = noArg down;
           "${modifier}+K" = noArg up;
           "${modifier}+L" = noArg right;
+          "${modifier}+Left" = noArg left;
+          "${modifier}+Right" = noArg right;
+          "${modifier}+Up" = noArg up;
         };
 
       mkWorkspaceNumberBinds =
@@ -46,22 +46,22 @@
       mkScrollBinds =
         modifier:
         {
+          down,
           left,
           right,
           up,
-          down,
         }:
         {
           "${modifier}+WheelScrollDown" = {
-            cooldown-ms = 150;
             action.${down} = [ ];
-          };
-          "${modifier}+WheelScrollUp" = {
             cooldown-ms = 150;
-            action.${up} = [ ];
           };
-          "${modifier}+WheelScrollRight" = noArg right;
           "${modifier}+WheelScrollLeft" = noArg left;
+          "${modifier}+WheelScrollRight" = noArg right;
+          "${modifier}+WheelScrollUp" = {
+            action.${up} = [ ];
+            cooldown-ms = 150;
+          };
         };
 
       noctalia =
@@ -75,177 +75,173 @@
     {
       programs.niri.settings.binds = lib.mkMerge [
         {
-          "Mod+Return" = spawn "kitty";
-          "Mod+T" = spawn "kitty";
+          "Alt+Print" = noArg "screenshot-window";
+          "Ctrl+Alt+Delete" = noArg "quit";
+          "Ctrl+Print" = noArg "screenshot-screen";
+          "Mod+Alt+L" = spawn (noctalia [
+            "session"
+            "lock"
+          ]);
           "Mod+B" = spawn "zen-beta";
+          "Mod+BracketLeft" = noArg "consume-or-expel-window-left";
+          "Mod+BracketRight" = noArg "consume-or-expel-window-right";
+          "Mod+C" = noArg "center-column";
+          "Mod+Comma" = spawn (noctalia [ "settings-toggle" ]);
+          "Mod+Ctrl+Alt+T" = spawn "notice-now";
+          "Mod+Ctrl+C" = noArg "center-visible-columns";
+          "Mod+Ctrl+End" = noArg "move-column-to-last";
+          "Mod+Ctrl+F" = noArg "expand-column-to-available-width";
+          "Mod+Ctrl+Home" = noArg "move-column-to-first";
+          "Mod+Ctrl+I" = noArg "move-column-to-workspace-up";
+          "Mod+Ctrl+Page_Down" = noArg "move-column-to-workspace-down";
+          "Mod+Ctrl+Page_Up" = noArg "move-column-to-workspace-up";
+          "Mod+Ctrl+Print" = spawn "ocr-region";
+          "Mod+Ctrl+R" = spawn "remind-prompt";
+          "Mod+Ctrl+Shift+S" = spawn (noctalia [ "screenshot-fullscreen" ]);
+          "Mod+Ctrl+Shift+Space" = spawn (noctalia [ "theme-mode-toggle" ]);
+          "Mod+Ctrl+U" = noArg "move-column-to-workspace-down";
+          "Mod+Ctrl+V" = spawn (noctalia [
+            "panel-toggle"
+            "clipboard"
+          ]);
+          "Mod+E" = spawn "nautilus";
+          "Mod+End" = noArg "focus-column-last";
+          "Mod+Equal" = withArg "set-column-width" "+10%";
+          "Mod+Escape" = {
+            action.toggle-keyboard-shortcuts-inhibit = [ ];
+            allow-inhibiting = false;
+          };
+          "Mod+F" = noArg "maximize-column";
+          "Mod+Home" = noArg "focus-column-first";
+          "Mod+I" = noArg "focus-workspace-up";
+          "Mod+M" = noArg "maximize-column";
+          "Mod+Minus" = withArg "set-column-width" "-10%";
+          "Mod+N" = spawn (noctalia [ "notification-clear-active" ]);
+          "Mod+O" = {
+            action.toggle-overview = [ ];
+            repeat = false;
+          };
+          "Mod+Page_Down" = noArg "focus-workspace-down";
+          "Mod+Page_Up" = noArg "focus-workspace-up";
+          "Mod+Period" = noArg "expel-window-from-column";
+          "Mod+Q" = noArg "close-window";
+          "Mod+R" = noArg "switch-preset-column-width";
+          "Mod+Return" = spawn "kitty";
+          "Mod+S" = spawn (noctalia [
+            "panel-toggle"
+            "control-center"
+          ]);
           "Mod+Shift+B" = spawn [
             "zen-beta"
             "--private-window"
           ];
-          "Mod+E" = spawn "nautilus";
-          "Mod+Shift+G" = spawn [
-            "kitty"
-            "-e"
-            "lazygit"
-          ];
+          "Mod+Shift+Comma" = noArg "consume-window-into-column";
           "Mod+Shift+D" = spawn [
             "kitty"
             "-e"
             "lazydocker"
           ];
+          "Mod+Shift+E" = noArg "quit";
+          "Mod+Shift+Equal" = withArg "set-window-height" "+10%";
+          "Mod+Shift+F" = noArg "fullscreen-window";
+          "Mod+Shift+G" = spawn [
+            "kitty"
+            "-e"
+            "lazygit"
+          ];
+          "Mod+Shift+I" = noArg "move-workspace-up";
           "Mod+Shift+M" = spawn [
             "kitty"
             "-e"
             "btop"
           ];
-
+          "Mod+Shift+Minus" = withArg "set-window-height" "-10%";
+          "Mod+Shift+N" = spawn (noctalia [ "notification-dnd-toggle" ]);
+          "Mod+Shift+P" = noArg "power-off-monitors";
+          "Mod+Shift+Page_Down" = noArg "move-workspace-down";
+          "Mod+Shift+Page_Up" = noArg "move-workspace-up";
+          "Mod+Shift+R" = noArg "switch-preset-column-width-back";
+          "Mod+Shift+S" = spawn (noctalia [ "screenshot-region" ]);
           "Mod+Shift+Slash" = noArg "show-hotkey-overlay";
-          "Mod+Space" = spawn (noctalia [
-            "panel-toggle"
-            "launcher"
-          ]);
-          "Mod+S" = spawn (noctalia [
-            "panel-toggle"
-            "control-center"
-          ]);
-          "Mod+Comma" = spawn (noctalia [ "settings-toggle" ]);
+          "Mod+Shift+U" = noArg "move-workspace-down";
+          "Mod+Shift+V" = noArg "switch-focus-between-floating-and-tiling";
           "Mod+Shift+W" = spawn (noctalia [
             "panel-toggle"
             "wallpaper"
           ]);
-          "Mod+Ctrl+V" = spawn (noctalia [
+          "Mod+Space" = spawn (noctalia [
             "panel-toggle"
-            "clipboard"
+            "launcher"
           ]);
-          "Mod+N" = spawn (noctalia [ "notification-clear-active" ]);
-          "Mod+Shift+N" = spawn (noctalia [ "notification-dnd-toggle" ]);
-          "Mod+Ctrl+Shift+Space" = spawn (noctalia [ "theme-mode-toggle" ]);
-          "Mod+Alt+L" = spawn (noctalia [
-            "session"
-            "lock"
-          ]);
-          "Mod+Shift+S" = spawn (noctalia [ "screenshot-region" ]);
-          "Mod+Ctrl+Shift+S" = spawn (noctalia [ "screenshot-fullscreen" ]);
-          "Mod+Ctrl+Print" = spawn "ocr-region";
-          "Mod+Ctrl+Alt+T" = spawn "notice-now";
-          "Mod+Ctrl+R" = spawn "remind-prompt";
-
-          "XF86AudioRaiseVolume" = spawn (noctalia [ "volume-up" ]);
+          "Mod+T" = spawn "kitty";
+          "Mod+Tab" = noArg "focus-workspace-previous";
+          "Mod+U" = noArg "focus-workspace-down";
+          "Mod+V" = noArg "toggle-window-floating";
+          "Mod+W" = noArg "toggle-column-tabbed-display";
+          "Print" = noArg "screenshot";
           "XF86AudioLowerVolume" = spawn (noctalia [ "volume-down" ]);
           "XF86AudioMute" = spawn (noctalia [ "volume-mute" ]);
-          "XF86MonBrightnessUp" = spawn (noctalia [ "brightness-up" ]);
-          "XF86MonBrightnessDown" = spawn (noctalia [ "brightness-down" ]);
+          "XF86AudioNext" = spawn [
+            "playerctl"
+            "next"
+          ];
           "XF86AudioPlay" = spawn [
             "playerctl"
             "play-pause"
-          ];
-          "XF86AudioStop" = spawn [
-            "playerctl"
-            "stop"
           ];
           "XF86AudioPrev" = spawn [
             "playerctl"
             "previous"
           ];
-          "XF86AudioNext" = spawn [
+          "XF86AudioRaiseVolume" = spawn (noctalia [ "volume-up" ]);
+          "XF86AudioStop" = spawn [
             "playerctl"
-            "next"
+            "stop"
           ];
-
-          "Mod+Q" = noArg "close-window";
-          "Mod+Home" = noArg "focus-column-first";
-          "Mod+End" = noArg "focus-column-last";
-          "Mod+Ctrl+Home" = noArg "move-column-to-first";
-          "Mod+Ctrl+End" = noArg "move-column-to-last";
-          "Mod+Page_Down" = noArg "focus-workspace-down";
-          "Mod+Page_Up" = noArg "focus-workspace-up";
-          "Mod+U" = noArg "focus-workspace-down";
-          "Mod+I" = noArg "focus-workspace-up";
-          "Mod+Ctrl+Page_Down" = noArg "move-column-to-workspace-down";
-          "Mod+Ctrl+Page_Up" = noArg "move-column-to-workspace-up";
-          "Mod+Ctrl+U" = noArg "move-column-to-workspace-down";
-          "Mod+Ctrl+I" = noArg "move-column-to-workspace-up";
-          "Mod+Shift+Page_Down" = noArg "move-workspace-down";
-          "Mod+Shift+Page_Up" = noArg "move-workspace-up";
-          "Mod+Shift+U" = noArg "move-workspace-down";
-          "Mod+Shift+I" = noArg "move-workspace-up";
-          "Mod+Tab" = noArg "focus-workspace-previous";
-
-          "Mod+BracketLeft" = noArg "consume-or-expel-window-left";
-          "Mod+BracketRight" = noArg "consume-or-expel-window-right";
-          "Mod+Shift+Comma" = noArg "consume-window-into-column";
-          "Mod+Period" = noArg "expel-window-from-column";
-          "Mod+R" = noArg "switch-preset-column-width";
-          "Mod+Shift+R" = noArg "switch-preset-column-width-back";
-          "Mod+Minus" = withArg "set-column-width" "-10%";
-          "Mod+Equal" = withArg "set-column-width" "+10%";
-          "Mod+Shift+Minus" = withArg "set-window-height" "-10%";
-          "Mod+Shift+Equal" = withArg "set-window-height" "+10%";
-          "Mod+C" = noArg "center-column";
-          "Mod+Ctrl+C" = noArg "center-visible-columns";
-          "Mod+M" = noArg "maximize-column";
-          "Mod+Ctrl+F" = noArg "expand-column-to-available-width";
-          "Mod+F" = noArg "maximize-column";
-          "Mod+Shift+F" = noArg "fullscreen-window";
-          "Mod+V" = noArg "toggle-window-floating";
-          "Mod+Shift+V" = noArg "switch-focus-between-floating-and-tiling";
-          "Mod+W" = noArg "toggle-column-tabbed-display";
-          "Mod+O" = {
-            repeat = false;
-            action.toggle-overview = [ ];
-          };
-          "Print" = noArg "screenshot";
-          "Ctrl+Print" = noArg "screenshot-screen";
-          "Alt+Print" = noArg "screenshot-window";
-          "Mod+Escape" = {
-            allow-inhibiting = false;
-            action.toggle-keyboard-shortcuts-inhibit = [ ];
-          };
-          "Mod+Shift+E" = noArg "quit";
-          "Ctrl+Alt+Delete" = noArg "quit";
-          "Mod+Shift+P" = noArg "power-off-monitors";
+          "XF86MonBrightnessDown" = spawn (noctalia [ "brightness-down" ]);
+          "XF86MonBrightnessUp" = spawn (noctalia [ "brightness-up" ]);
         }
 
         (mkDirectionalBinds "Mod" {
-          left = "focus-column-left";
           down = "focus-window-down";
-          up = "focus-window-up";
+          left = "focus-column-left";
           right = "focus-column-right";
+          up = "focus-window-up";
         })
 
         (mkDirectionalBinds "Mod+Ctrl" {
-          left = "move-column-left";
           down = "move-window-down";
-          up = "move-window-up";
+          left = "move-column-left";
           right = "move-column-right";
+          up = "move-window-up";
         })
 
         (mkDirectionalBinds "Mod+Shift" {
-          left = "focus-monitor-left";
           down = "focus-monitor-down";
-          up = "focus-monitor-up";
+          left = "focus-monitor-left";
           right = "focus-monitor-right";
+          up = "focus-monitor-up";
         })
 
         (mkDirectionalBinds "Mod+Shift+Ctrl" {
-          left = "move-column-to-monitor-left";
           down = "move-column-to-monitor-down";
-          up = "move-column-to-monitor-up";
+          left = "move-column-to-monitor-left";
           right = "move-column-to-monitor-right";
+          up = "move-column-to-monitor-up";
         })
 
         (mkScrollBinds "Mod" {
+          down = "focus-workspace-down";
           left = "focus-column-left";
           right = "focus-column-right";
           up = "focus-workspace-up";
-          down = "focus-workspace-down";
         })
 
         (mkScrollBinds "Mod+Ctrl" {
+          down = "move-column-to-workspace-down";
           left = "move-column-left";
           right = "move-column-right";
           up = "move-column-to-workspace-up";
-          down = "move-column-to-workspace-down";
         })
 
         (mkWorkspaceNumberBinds "Mod" "focus-workspace")

@@ -1,8 +1,8 @@
 {
-  lib,
-  stdenv,
   fetchzip,
+  lib,
   nix-update-script,
+  stdenv,
 }:
 
 let
@@ -20,9 +20,9 @@ let
   updateScript = nix-update-script { extraArgs = [ "--flake" ]; };
 
   src = fetchzip {
-    url = "https://github.com/rehlds/ReHLDS/releases/download/${version}/rehlds-bin-${version}.zip";
     hash = "sha256-y4tiwwEl4Fbr7DOAhBGnAlN8WmJQTcjh+FzDdkarTb4=";
     stripRoot = false;
+    url = "https://github.com/rehlds/ReHLDS/releases/download/${version}/rehlds-bin-${version}.zip";
   };
 in
 stdenv.mkDerivation {

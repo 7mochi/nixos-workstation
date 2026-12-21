@@ -6,21 +6,17 @@ _:
 
     {
       networking.networkmanager.enable = true;
-
-      services.resolved.enable = false;
       networking.resolvconf.enable = true;
-
-      services.mullvad-vpn = {
-        enable = true;
-        gui.enable = true;
-        enableEarlyBootBlocking = true;
-      };
-
       services.cloudflare-warp = {
         enable = true;
         openFirewall = true;
       };
-
+      services.mullvad-vpn = {
+        enable = true;
+        enableEarlyBootBlocking = true;
+        gui.enable = true;
+      };
+      services.resolved.enable = false;
       systemd.services = {
         cloudflare-warp.preStart = ''
           for f in conf.json settings.json consumer-settings.json final-overrides-settings.json; do
@@ -57,10 +53,7 @@ _:
             "network-online.target"
           ];
           requires = [ "mullvad-daemon.service" ];
-          wants = [ "network-online.target" ];
-          wantedBy = [ "multi-user.target" ];
           serviceConfig = {
-            Type = "oneshot";
             ExecStart = pkgs.writeShellScript "mullvad-login" ''
               while ! ${pkgs.mullvad}/bin/mullvad status >/dev/null 2>&1; do sleep 1; done
               if ${pkgs.mullvad}/bin/mullvad account get 2>/dev/null | grep -qi 'not logged in'; then
@@ -71,7 +64,10 @@ _:
                 exit 1
               fi
             '';
+            Type = "oneshot";
           };
+          wantedBy = [ "multi-user.target" ];
+          wants = [ "network-online.target" ];
         };
       };
     };

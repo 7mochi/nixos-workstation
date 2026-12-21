@@ -54,8 +54,7 @@ just update-pkgs
 
 The Fish aliases live in `modules/home/shared/programs/fish.nix` and pick the
 host from `$hostname` automatically. The repo commands live in `Justfile`,
-which defaults to host `workstation` (override with `NIXOS_HOST=<name> just
-rebuild` if you add a machine).
+which defaults to host `workstation` (override with `NIXOS_HOST=<name> just rebuild` if you add a machine).
 
 ## Fresh Install
 

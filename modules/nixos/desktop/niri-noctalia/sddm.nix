@@ -2,7 +2,7 @@
 
 {
   flake.modules.nixos.sddm =
-    { pkgs, lib, ... }:
+    { lib, pkgs, ... }:
 
     let
       cursorTheme = "Bibata-Modern-Ice";
@@ -29,12 +29,7 @@
       ];
 
       qylockSddmThemes = pkgs.stdenvNoCC.mkDerivation {
-        pname = "qylock-sddm-themes";
-        version = "git";
-        src = inputs.qylock;
-
         dontBuild = true;
-
         installPhase = ''
           runHook preInstall
 
@@ -49,21 +44,29 @@
 
           runHook postInstall
         '';
+        pname = "qylock-sddm-themes";
+        src = inputs.qylock;
+        version = "git";
       };
     in
     {
+      environment = {
+        pathsToLink = [
+          "/share/sddm"
+          "/share/icons"
+        ];
+        systemPackages = [
+          qylockSddmThemes
+          pkgs.bibata-cursors
+          defaultCursorTheme
+        ];
+        variables = {
+          XCURSOR_SIZE = toString cursorSize;
+          XCURSOR_THEME = cursorTheme;
+        };
+      };
       services.displayManager.sddm = {
         enable = true;
-        package = pkgs.kdePackages.sddm;
-
-        # Keep the cursor fix that already works for you
-        wayland = {
-          enable = true;
-          compositor = "kwin";
-        };
-
-        theme = qylockTheme;
-
         extraPackages = [
           qylockSddmThemes
           pkgs.bibata-cursors
@@ -76,7 +79,7 @@
           pkgs.qt6.qtwayland
         ]
         ++ gstPlugins;
-
+        package = pkgs.kdePackages.sddm;
         settings = {
           General = {
             GreeterEnvironment = "QT_WAYLAND_SHELL_INTEGRATION=layer-shell,XCURSOR_THEME=${cursorTheme},XCURSOR_SIZE=${toString cursorSize}";
@@ -84,30 +87,17 @@
           };
 
           Theme = {
-            CursorTheme = cursorTheme;
             CursorSize = cursorSize;
+            CursorTheme = cursorTheme;
           };
         };
-      };
-
-      environment = {
-        systemPackages = [
-          qylockSddmThemes
-          pkgs.bibata-cursors
-          defaultCursorTheme
-        ];
-
-        variables = {
-          XCURSOR_THEME = cursorTheme;
-          XCURSOR_SIZE = toString cursorSize;
+        theme = qylockTheme;
+        # Keep the cursor fix that already works for you
+        wayland = {
+          compositor = "kwin";
+          enable = true;
         };
-
-        pathsToLink = [
-          "/share/sddm"
-          "/share/icons"
-        ];
       };
-
       systemd.services.display-manager.environment.GST_PLUGIN_SYSTEM_PATH_1_0 =
         lib.makeSearchPath "lib/gstreamer-1.0" gstPlugins;
     };

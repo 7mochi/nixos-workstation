@@ -8,8 +8,8 @@ _:
     };
 
     zramSwap = {
-      enable = true;
       algorithm = "zstd";
+      enable = true;
       memoryPercent = 50;
     };
   };

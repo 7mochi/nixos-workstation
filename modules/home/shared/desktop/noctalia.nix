@@ -32,104 +32,17 @@
 
     {
       imports = [ inputs.noctalia.homeModules.default ];
-
-      qt = {
-        enable = true;
-        platformTheme.name = "qtct";
-        style.name = "kvantum";
-        qt5ctSettings = qtctSettings "qt5ct";
-        qt6ctSettings = qtctSettings "qt6ct";
-
-        kvantum = {
-          enable = true;
-          settings.General.theme = "Noctalia";
-        };
-      };
-
       programs.noctalia = {
         enable = true;
 
         settings = {
-          shell = {
-            corner_radius_scale = 1.25;
-
-            shadow = {
-              direction = "down";
-              alpha = 0.52;
-            };
-
-            panel = {
-              background_blur = true;
-              transparency_mode = "glass";
-              borders = true;
-              shadow = true;
-              launcher_placement = "centered";
-              clipboard_placement = "centered";
-              control_center_placement = "attached";
-              wallpaper_placement = "attached";
-              session_placement = "attached";
-            };
-          };
-
           backdrop = {
-            enabled = true;
             blur_intensity = 0.85;
+            enabled = true;
             tint_intensity = 0.45;
           };
-
-          theme = {
-            mode = "dark";
-            source = "builtin";
-            builtin = "Tokyo-Night";
-
-            templates = {
-              enable_builtin_templates = true;
-              builtin_ids = [
-                "gtk3"
-                "gtk4"
-                "kcolorscheme"
-                "kitty"
-                "niri"
-                "qt"
-                "starship"
-              ];
-
-              user.kvantum = {
-                input_path = "$XDG_CONFIG_HOME/noctalia/templates/kvantum/Noctalia.kvconfig";
-                output_path = "$XDG_CONFIG_HOME/Kvantum/Noctalia/Noctalia.kvconfig";
-                index = 20;
-              };
-            };
-          };
-
-          wallpaper = {
-            enabled = true;
-            fill_mode = "crop";
-            transition = [
-              "fade"
-              "wipe"
-              "disc"
-              "stripes"
-              "zoom"
-              "honeycomb"
-            ];
-            transition_duration = 1500;
-            edge_smoothness = 0.3;
-            directory = "~/Pictures/Wallpapers";
-          };
-
           bar.default = {
             background_opacity = 0.58;
-            radius = 18;
-            margin_ends = 300;
-            margin_edge = 10;
-            shadow = true;
-            start = [
-              "launcher"
-              "wallpaper"
-              "workspaces"
-              "active_window"
-            ];
             center = [
               "clock"
             ];
@@ -147,24 +60,96 @@
               "control-center"
               "session"
             ];
+            margin_edge = 10;
+            margin_ends = 300;
+            radius = 18;
+            shadow = true;
+            start = [
+              "launcher"
+              "wallpaper"
+              "workspaces"
+              "active_window"
+            ];
           };
-
-          widget.workspaces = {
-            type = "workspaces";
-            minimal = true;
-          };
-
           notification.background_opacity = 0.78;
           osd.background_opacity = 0.78;
+          shell = {
+            corner_radius_scale = 1.25;
+            panel = {
+              background_blur = true;
+              borders = true;
+              clipboard_placement = "centered";
+              control_center_placement = "attached";
+              launcher_placement = "centered";
+              session_placement = "attached";
+              shadow = true;
+              transparency_mode = "glass";
+              wallpaper_placement = "attached";
+            };
+            shadow = {
+              alpha = 0.52;
+              direction = "down";
+            };
+          };
+          theme = {
+            builtin = "Tokyo-Night";
+            mode = "dark";
+            source = "builtin";
+            templates = {
+              builtin_ids = [
+                "gtk3"
+                "gtk4"
+                "kcolorscheme"
+                "kitty"
+                "niri"
+                "qt"
+                "starship"
+              ];
+              enable_builtin_templates = true;
+              user.kvantum = {
+                index = 20;
+                input_path = "$XDG_CONFIG_HOME/noctalia/templates/kvantum/Noctalia.kvconfig";
+                output_path = "$XDG_CONFIG_HOME/Kvantum/Noctalia/Noctalia.kvconfig";
+              };
+            };
+          };
+          wallpaper = {
+            directory = "~/Pictures/Wallpapers";
+            edge_smoothness = 0.3;
+            enabled = true;
+            fill_mode = "crop";
+            transition = [
+              "fade"
+              "wipe"
+              "disc"
+              "stripes"
+              "zoom"
+              "honeycomb"
+            ];
+            transition_duration = 1500;
+          };
+          widget.workspaces = {
+            minimal = true;
+            type = "workspaces";
+          };
         };
       };
-
+      qt = {
+        enable = true;
+        kvantum = {
+          enable = true;
+          settings.General.theme = "Noctalia";
+        };
+        platformTheme.name = "qtct";
+        qt5ctSettings = qtctSettings "qt5ct";
+        qt6ctSettings = qtctSettings "qt6ct";
+        style.name = "kvantum";
+      };
       xdg.configFile = {
-        "noctalia/templates/kvantum/Noctalia.kvconfig".source =
-          ../config/noctalia/templates/kvantum/Noctalia.kvconfig;
-
         "Kvantum/Noctalia/Noctalia.svg".source =
           "${pkgs.qt6Packages.qtstyleplugin-kvantum}/share/Kvantum/KvAdaptaDark/KvAdaptaDark.svg";
+        "noctalia/templates/kvantum/Noctalia.kvconfig".source =
+          ../config/noctalia/templates/kvantum/Noctalia.kvconfig;
       };
     };
 }

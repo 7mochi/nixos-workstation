@@ -1,12 +1,13 @@
 { inputs, ... }:
 
 {
-  imports = [ inputs.treefmt-nix.flakeModule ];
+  imports = [
+    inputs.treefmt-nix.flakeModule
+    inputs.pedantix.flakeModules.default
+  ];
 
   perSystem = _: {
     treefmt = {
-      projectRootFile = "flake.nix";
-
       programs = {
         deadnix = {
           enable = true;
@@ -18,18 +19,27 @@
         jsonfmt.enable = true;
         just.enable = true;
         kdlfmt.enable = true;
+        keep-sorted.enable = true;
+        mdformat.enable = true;
         nixfmt.enable = true;
+        pedantix = {
+          enable = true;
+          excludes = [
+            "flake.nix"
+          ];
+        };
         shellcheck.enable = true;
         shfmt.enable = true;
         statix.enable = true;
         taplo.enable = true;
         yamlfmt.enable = true;
       };
-
+      projectRootFile = "flake.nix";
       settings = {
         formatter = {
           deadnix.priority = 1;
           nixfmt.priority = 3;
+          pedantix.priority = 4;
           statix.priority = 2;
         };
         global.excludes = [

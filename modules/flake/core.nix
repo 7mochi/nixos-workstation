@@ -9,12 +9,6 @@ let
   identity = import ../../lib/identity.nix;
 in
 {
-  imports = [
-    inputs.flake-parts.flakeModules.modules
-  ];
-
-  systems = [ nixSettings.system ];
-
   flake.lib = {
     mkCacheSettings = caches: {
       extra-substituters = map (cache: cache.url) caches;
@@ -23,20 +17,22 @@ in
 
     mkNixos =
       {
+        modules ? [ ],
         name,
         system ? nixSettings.system,
-        modules ? [ ],
       }:
       inputs.nixpkgs.lib.nixosSystem {
         inherit system;
-
-        specialArgs = { inherit identity inputs; };
-
         modules = [
           config.flake.modules.nixos.shared
           config.flake.modules.nixos.${name}
         ]
         ++ modules;
+        specialArgs = { inherit identity inputs; };
       };
   };
+  imports = [
+    inputs.flake-parts.flakeModules.modules
+  ];
+  systems = [ nixSettings.system ];
 }

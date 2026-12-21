@@ -2,12 +2,9 @@
 
 {
   flake.modules.nixos.desktop-services = {
-    imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
-
     hardware.sane.enable = true;
-
+    imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
     programs.steam.enable = true;
-
     services = {
       avahi = {
         enable = true;

@@ -1,14 +1,14 @@
 {
-  lib,
-  fetchurl,
   appimageTools,
-  runCommand,
   binutils-unwrapped,
-  makeDesktopItem,
-  writeShellApplication,
   curl,
+  fetchurl,
   jq,
+  lib,
+  makeDesktopItem,
   nix-update,
+  runCommand,
+  writeShellApplication,
   xz,
 }:
 
@@ -20,8 +20,8 @@ let
     description = "Citron Nextendo - Nintendo Switch emulator with Nextendo Network online support (nightly)";
     homepage = "https://git.nextendo.network/NextendoNetwork/citron-nextendo";
     license = lib.licenses.gpl2Plus;
-    platforms = [ "x86_64-linux" ];
     mainProgram = pname;
+    platforms = [ "x86_64-linux" ];
   };
 
   updateScriptBin = writeShellApplication {
@@ -44,18 +44,18 @@ let
   updateScript = [ "${updateScriptBin}/bin/update-citron-nextendo" ];
 
   src = fetchurl {
-    url = "https://git.nextendo.network/NextendoNetwork/citron-nextendo/releases/download/nightly-linux/citron_nightly-${version}-linux-x86_64_v3.AppImage";
     hash = "sha256-Z0qXQ3o1twWsud/tdtkeBJkJG//scfUTt+5gbLIAUPI=";
+    url = "https://git.nextendo.network/NextendoNetwork/citron-nextendo/releases/download/nightly-linux/citron_nightly-${version}-linux-x86_64_v3.AppImage";
   };
 
   dwarfsextract =
     runCommand "dwarfs-dwarfsextract-0.15.10"
       {
-        src = fetchurl {
-          url = "https://github.com/mhx/dwarfs/releases/download/v0.15.10/dwarfs-0.15.10-Linux-x86_64.tar.xz";
-          hash = "sha256-z5DG/KOwoGm/XworZsphPtePU/Cp0bxKc8CDMEks1LM=";
-        };
         nativeBuildInputs = [ xz ];
+        src = fetchurl {
+          hash = "sha256-z5DG/KOwoGm/XworZsphPtePU/Cp0bxKc8CDMEks1LM=";
+          url = "https://github.com/mhx/dwarfs/releases/download/v0.15.10/dwarfs-0.15.10-Linux-x86_64.tar.xz";
+        };
       }
       ''
         mkdir -p $out/bin
@@ -79,15 +79,15 @@ let
       '';
 
   desktopItem = makeDesktopItem {
-    name = pname;
-    exec = pname;
-    icon = pname;
-    desktopName = "Citron Nextendo";
-    comment = "Nintendo Switch video game console emulator";
     categories = [
       "Game"
       "Emulator"
     ];
+    comment = "Nintendo Switch video game console emulator";
+    desktopName = "Citron Nextendo";
+    exec = pname;
+    icon = pname;
+    name = pname;
   };
 
   wrapped =

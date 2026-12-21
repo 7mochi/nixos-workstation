@@ -1,11 +1,11 @@
 {
-  lib,
-  fetchurl,
   appimageTools,
-  makeWrapper,
+  fetchurl,
   imagemagick,
-  runCommand,
+  lib,
+  makeWrapper,
   nix-update-script,
+  runCommand,
 }:
 
 let
@@ -16,15 +16,15 @@ let
     description = "Torii osu! client (osu!lazer fork)";
     homepage = "https://github.com/ShikkesoraSIM/torii-osu";
     license = lib.licenses.mit;
-    platforms = [ "x86_64-linux" ];
     mainProgram = "torii";
+    platforms = [ "x86_64-linux" ];
   };
 
   updateScript = nix-update-script { extraArgs = [ "--flake" ]; };
 
   src = fetchurl {
-    url = "https://github.com/ShikkesoraSIM/torii-osu/releases/download/v${version}/torii-linux-x64.AppImage";
     hash = "sha256-L6WGwCg4HwnekWWRH7+Q5Uetc4fF9qnQjuBHuO1YYZw=";
+    url = "https://github.com/ShikkesoraSIM/torii-osu/releases/download/v${version}/torii-linux-x64.AppImage";
   };
 
   icon =
@@ -47,9 +47,6 @@ appimageTools.wrapType2 (finalAttrs: {
     src
     meta
     ;
-
-  extraPkgs = pkgs: with pkgs; [ icu ];
-
   extraInstallCommands = ''
     . ${makeWrapper}/nix-support/setup-hook
     mv -v $out/bin/${pname} $out/bin/torii
@@ -59,6 +56,6 @@ appimageTools.wrapType2 (finalAttrs: {
       install -D ${icon}/torii.png $out/share/icons/hicolor/''${i}x$i/apps/torii.png
     done
   '';
-
+  extraPkgs = pkgs: with pkgs; [ icu ];
   passthru.updateScript = updateScript;
 })

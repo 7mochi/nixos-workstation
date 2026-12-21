@@ -4,112 +4,28 @@ _:
   flake.modules.homeManager.fish = {
     programs.fish = {
       enable = true;
-
-      interactiveShellInit = ''
-        if command -q mise
-          mise activate fish | source
-        end
-
-        if command -q zoxide
-          zoxide init fish | source
-        end
-
-        if command -q atuin
-          atuin init fish | source
-        end
-      '';
-
-      shellInit = ''
-        fish_add_path -g $HOME/.local/bin
-      '';
-
-      shellAliases = {
-        rebuild = "nh os switch path:$HOME/Documents/nixos-workstation#$hostname";
-        update = "nix flake update --flake path:$HOME/Documents/nixos-workstation && nh os switch path:$HOME/Documents/nixos-workstation#$hostname";
-        update-pkgs = "just --justfile $HOME/Documents/nixos-workstation/Justfile update-pkgs";
-        check = "nix flake check --no-build path:$HOME/Documents/nixos-workstation";
-        drybuild = "nix build path:$HOME/Documents/nixos-workstation#nixosConfigurations.$hostname.config.system.build.toplevel --dry-run";
-        diff = "nix build path:$HOME/Documents/nixos-workstation#nixosConfigurations.$hostname.config.system.build.toplevel && nvd diff /run/current-system result";
-        doctor = "check && drybuild";
-        ports = "lsof -Pan -iTCP -sTCP:LISTEN";
-        nc = "cd $HOME/Documents/nixos-workstation";
-        work = "cd $HOME/Work";
-        c = "clear";
-        cat = "bat";
-        du = "dust";
-        ll = "eza -la --icons=auto --group-directories-first";
-        ls = "eza --icons=auto --group-directories-first";
-        la = "eza -la --icons=auto --group-directories-first";
-        lt = "eza --tree --icons=auto --group-directories-first";
-        grep = "rg";
-        find = "fd";
-        top = "btop";
-        g = "git";
-        gs = "git status --short --branch";
-        ga = "git add";
-        gc = "git commit";
-        gp = "git push";
-        gl = "git lg";
-        lg = "lazygit";
-        ld = "lazydocker";
-        k = "kubectl";
-        tf = "tofu";
-        serve3000 = "serve 3000";
-        dcu = "docker compose up -d";
-        dcd = "docker compose down";
-        dcl = "docker compose logs -f";
-        dcp = "docker compose ps";
-        ndev = "nix develop";
-        nrun = "nix run";
-        nshell = "nix shell";
-        nsearch = "nix search nixpkgs";
-        nixgc = "nix store gc";
-        ghpr = "gh pr create";
-        ghco = "gh pr checkout";
-        ghpv = "gh pr view --web";
-      };
-
       functions = {
-        tpl = ''
-          if test (count $argv) -lt 1
-            echo "usage: tpl <node|bun|python|rust|local-services> [directory]"
+        compress = ''
+          if test (count $argv) -ne 1
+            echo "usage: compress <file-or-directory>"
             return 1
           end
 
-          set template $argv[1]
+          set target (string replace -r '/$' "" -- $argv[1])
+          tar czf "$target.tar.gz" -- "$target"
+        '';
+        dip = ''
+          if test (count $argv) -lt 2
+            echo "usage: dip <remote> <port> [port...]"
+            return 1
+          end
 
-          if test (count $argv) -ge 2
-            nix flake new -t "path:$HOME/Documents/nixos-workstation#$template" -- $argv[2]
-          else
-            nix flake init -t "path:$HOME/Documents/nixos-workstation#$template"
+          set remote $argv[1]
+          for port in $argv[2..-1]
+            set socket "$XDG_RUNTIME_DIR/ssh-fwd-$remote-$port"
+            ssh -S "$socket" -O exit "$remote"
           end
         '';
-
-        tnode = ''
-          tpl node $argv
-        '';
-
-        tbun = ''
-          tpl bun $argv
-        '';
-
-        tpython = ''
-          tpl python $argv
-        '';
-
-        trustproj = ''
-          tpl rust $argv
-        '';
-
-        tservices = ''
-          tpl local-services $argv
-        '';
-
-        mkcd = ''
-          mkdir -p -- $argv[1]
-          and cd -- $argv[1]
-        '';
-
         extract = ''
           if test (count $argv) -ne 1
             echo "usage: extract <archive>"
@@ -140,26 +56,6 @@ _:
               return 1
           end
         '';
-
-        compress = ''
-          if test (count $argv) -ne 1
-            echo "usage: compress <file-or-directory>"
-            return 1
-          end
-
-          set target (string replace -r '/$' "" -- $argv[1])
-          tar czf "$target.tar.gz" -- "$target"
-        '';
-
-        serve = ''
-          set port 8000
-          if test (count $argv) -ge 1
-            set port $argv[1]
-          end
-
-          python3 -m http.server $port
-        '';
-
         fip = ''
           if test (count $argv) -lt 2
             echo "usage: fip <remote> <port> [port...]"
@@ -173,24 +69,6 @@ _:
             echo "forwarded localhost:$port -> $remote:localhost:$port"
           end
         '';
-
-        dip = ''
-          if test (count $argv) -lt 2
-            echo "usage: dip <remote> <port> [port...]"
-            return 1
-          end
-
-          set remote $argv[1]
-          for port in $argv[2..-1]
-            set socket "$XDG_RUNTIME_DIR/ssh-fwd-$remote-$port"
-            ssh -S "$socket" -O exit "$remote"
-          end
-        '';
-
-        lip = ''
-          command ls "$XDG_RUNTIME_DIR"/ssh-fwd-* 2>/dev/null
-        '';
-
         hlds = ''
           set -l conf /var/lib/hlds/launch.conf
 
@@ -368,7 +246,112 @@ _:
               return 1
           end
         '';
+        lip = ''
+          command ls "$XDG_RUNTIME_DIR"/ssh-fwd-* 2>/dev/null
+        '';
+        mkcd = ''
+          mkdir -p -- $argv[1]
+          and cd -- $argv[1]
+        '';
+        serve = ''
+          set port 8000
+          if test (count $argv) -ge 1
+            set port $argv[1]
+          end
+
+          python3 -m http.server $port
+        '';
+        tbun = ''
+          tpl bun $argv
+        '';
+        tnode = ''
+          tpl node $argv
+        '';
+        tpl = ''
+          if test (count $argv) -lt 1
+            echo "usage: tpl <node|bun|python|rust|local-services> [directory]"
+            return 1
+          end
+
+          set template $argv[1]
+
+          if test (count $argv) -ge 2
+            nix flake new -t "path:$HOME/Documents/nixos-workstation#$template" -- $argv[2]
+          else
+            nix flake init -t "path:$HOME/Documents/nixos-workstation#$template"
+          end
+        '';
+        tpython = ''
+          tpl python $argv
+        '';
+        trustproj = ''
+          tpl rust $argv
+        '';
+        tservices = ''
+          tpl local-services $argv
+        '';
       };
+      interactiveShellInit = ''
+        if command -q mise
+          mise activate fish | source
+        end
+
+        if command -q zoxide
+          zoxide init fish | source
+        end
+
+        if command -q atuin
+          atuin init fish | source
+        end
+      '';
+      shellAliases = {
+        c = "clear";
+        cat = "bat";
+        check = "nix flake check --no-build path:$HOME/Documents/nixos-workstation";
+        dcd = "docker compose down";
+        dcl = "docker compose logs -f";
+        dcp = "docker compose ps";
+        dcu = "docker compose up -d";
+        diff = "nix build path:$HOME/Documents/nixos-workstation#nixosConfigurations.$hostname.config.system.build.toplevel && nvd diff /run/current-system result";
+        doctor = "check && drybuild";
+        drybuild = "nix build path:$HOME/Documents/nixos-workstation#nixosConfigurations.$hostname.config.system.build.toplevel --dry-run";
+        du = "dust";
+        find = "fd";
+        g = "git";
+        ga = "git add";
+        gc = "git commit";
+        ghco = "gh pr checkout";
+        ghpr = "gh pr create";
+        ghpv = "gh pr view --web";
+        gl = "git lg";
+        gp = "git push";
+        grep = "rg";
+        gs = "git status --short --branch";
+        k = "kubectl";
+        la = "eza -la --icons=auto --group-directories-first";
+        ld = "lazydocker";
+        lg = "lazygit";
+        ll = "eza -la --icons=auto --group-directories-first";
+        ls = "eza --icons=auto --group-directories-first";
+        lt = "eza --tree --icons=auto --group-directories-first";
+        nc = "cd $HOME/Documents/nixos-workstation";
+        ndev = "nix develop";
+        nixgc = "nix store gc";
+        nrun = "nix run";
+        nsearch = "nix search nixpkgs";
+        nshell = "nix shell";
+        ports = "lsof -Pan -iTCP -sTCP:LISTEN";
+        rebuild = "nh os switch path:$HOME/Documents/nixos-workstation#$hostname";
+        serve3000 = "serve 3000";
+        tf = "tofu";
+        top = "btop";
+        update = "nix flake update --flake path:$HOME/Documents/nixos-workstation && nh os switch path:$HOME/Documents/nixos-workstation#$hostname";
+        update-pkgs = "just --justfile $HOME/Documents/nixos-workstation/Justfile update-pkgs";
+        work = "cd $HOME/Work";
+      };
+      shellInit = ''
+        fish_add_path -g $HOME/.local/bin
+      '';
     };
   };
 }

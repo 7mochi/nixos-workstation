@@ -9,8 +9,8 @@ _:
     in
     {
       environment = {
-        localBinInPath = true;
         etc.packages.text = packageListText pkgs config.environment.systemPackages;
+        localBinInPath = true;
         systemPackages = with pkgs; [
           git
           wget

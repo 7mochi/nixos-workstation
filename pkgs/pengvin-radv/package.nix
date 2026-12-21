@@ -1,33 +1,33 @@
 {
-  lib,
-  stdenv,
-  fetchgit,
-  fetchFromGitLab,
-  meson,
-  ninja,
-  pkg-config,
   bison,
+  expat,
+  fetchFromGitLab,
+  fetchgit,
   flex,
   glslang,
-  python3,
-  python3Packages,
-  wayland,
-  wayland-protocols,
-  wayland-scanner,
+  lib,
   libdrm,
   libx11,
   libxcb,
-  libxrandr,
-  libxshmfence,
   libxext,
   libxfixes,
+  libxrandr,
+  libxshmfence,
   libxxf86vm,
-  xorgproto,
+  meson,
+  ninja,
+  pkg-config,
+  python3,
+  python3Packages,
   spirv-tools,
+  stdenv,
+  udev,
+  wayland,
+  wayland-protocols,
+  wayland-scanner,
+  xorgproto,
   zlib,
   zstd,
-  udev,
-  expat,
 }:
 
 let
@@ -37,9 +37,9 @@ let
   # The PengVIn source carries the RADV patch, and its own checks expect the
   # pin and build options of this exact commit.
   pengvinSrc = fetchgit {
-    url = "https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b";
-    rev = "bd66bedcb0c35edd55cee7e90a3a0a9e207dce47";
     hash = "sha256-+ActWcf2rV1nOIIDdbHGiRLF94sw0rfBeuM0vv3Jc4s=";
+    rev = "bd66bedcb0c35edd55cee7e90a3a0a9e207dce47";
+    url = "https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b";
   };
 
   mesaCommit = "fec8830e9c94b1d67f3d8469467d5529fb2978cd";
@@ -71,31 +71,6 @@ let
 in
 stdenv.mkDerivation {
   inherit pname version;
-
-  src = fetchFromGitLab {
-    domain = "gitlab.freedesktop.org";
-    owner = "mesa";
-    repo = "mesa";
-    rev = "mesa-${version}";
-    hash = "sha256-wOftyyAhQT/gtCZrmVPnqkSPvUKJlSExTe0++5MZj44=";
-  };
-
-  patches = [ "${pengvinSrc}/patches/mesa.patch" ];
-
-  nativeBuildInputs = [
-    meson
-    ninja
-    pkg-config
-    bison
-    flex
-    glslang
-    python3
-    python3Packages.mako
-    python3Packages.pyyaml
-    python3Packages.packaging
-    wayland-scanner
-  ];
-
   buildInputs = [
     libdrm
     libx11
@@ -114,7 +89,6 @@ stdenv.mkDerivation {
     udev
     expat
   ];
-
   mesonFlags = [
     "--buildtype"
     "release"
@@ -139,15 +113,34 @@ stdenv.mkDerivation {
     "-Dauto_features=auto"
     "-Dradv-build-id=${mesaCommit}"
   ];
-
-  postInstall = ''
-    printf '%s\n' '{"tree":"${mesaCommit}","pin":"${mesaCommit} ${patchHash}","options":"${options}","probe_schema":1135371549203057475}' > "$out/.pengvin.json"
-  '';
-
   meta = {
     description = "Mesa RADV patched for PengVIn";
     homepage = "https://radicle.network/nodes/iris.radicle.network/rad%3Az2K8fticzSEZb5PF9YDFk2GHY3V3b";
     license = lib.licenses.mit;
     platforms = [ "x86_64-linux" ];
+  };
+  nativeBuildInputs = [
+    meson
+    ninja
+    pkg-config
+    bison
+    flex
+    glslang
+    python3
+    python3Packages.mako
+    python3Packages.pyyaml
+    python3Packages.packaging
+    wayland-scanner
+  ];
+  patches = [ "${pengvinSrc}/patches/mesa.patch" ];
+  postInstall = ''
+    printf '%s\n' '{"tree":"${mesaCommit}","pin":"${mesaCommit} ${patchHash}","options":"${options}","probe_schema":1135371549203057475}' > "$out/.pengvin.json"
+  '';
+  src = fetchFromGitLab {
+    domain = "gitlab.freedesktop.org";
+    hash = "sha256-wOftyyAhQT/gtCZrmVPnqkSPvUKJlSExTe0++5MZj44=";
+    owner = "mesa";
+    repo = "mesa";
+    rev = "mesa-${version}";
   };
 }

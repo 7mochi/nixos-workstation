@@ -49,11 +49,10 @@
         );
 
         settings = {
-          prefer-no-csd = true;
-
           debug = {
             honor-xdg-activation-with-invalid-serial = [ ];
           };
+          prefer-no-csd = true;
         };
       };
     };

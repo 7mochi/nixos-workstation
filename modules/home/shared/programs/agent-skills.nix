@@ -6,29 +6,24 @@
 
     programs.agent-skills = {
       enable = true;
-
-      sources.quarkus = {
-        input = "quarkus-skills";
-        subdir = "skills";
-      };
-
-      sources.deslop = {
-        input = "deslop-text";
-        subdir = "skills";
-      };
-
-      sources.rea = {
-        input = "rea-skills";
-        subdir = "skills";
-      };
-
       skills.enable = [
         "deslop-text"
         "migrate-spring-to-quarkus"
         "quarkus-update"
         "reverse-engineer-anything"
       ];
-
+      sources.deslop = {
+        input = "deslop-text";
+        subdir = "skills";
+      };
+      sources.quarkus = {
+        input = "quarkus-skills";
+        subdir = "skills";
+      };
+      sources.rea = {
+        input = "rea-skills";
+        subdir = "skills";
+      };
       targets.agents.enable = true;
     };
   };
