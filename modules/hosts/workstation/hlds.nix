@@ -10,7 +10,7 @@ _:
         public = "docker.io/jives/hlds:valve@sha256:83dccc68c2aa0711cf04c31bab67c41a502dec47379127162e0e9f85d2861630";
       };
 
-      rehlds = pkgs.callPackage ../../../pkgs/rehlds/package.nix { };
+      rehlds = pkgs.local.rehlds;
       docker = "${pkgs.docker}/bin/docker";
 
       launchScript = pkgs.writeShellScript "hlds-launch" ''

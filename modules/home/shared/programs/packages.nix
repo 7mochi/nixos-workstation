@@ -143,7 +143,7 @@
           virt-viewer
           bruno
           dbeaver-bin
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.yapfast
+          pkgs.local.yapfast
 
           # Files/media
           celluloid
@@ -162,12 +162,12 @@
           # Games
           gamescope
           mangohud
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.ctr-nitro-fueled-appimage
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.osu-lazer-torii-appimage
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.retrogecko
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.power-bomberman
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.tenkaichi3decomp
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.pengvin
+          pkgs.local.ctr-nitro-fueled-appimage
+          pkgs.local.osu-lazer-torii-appimage
+          pkgs.local.retrogecko
+          pkgs.local.power-bomberman
+          pkgs.local.tenkaichi3decomp
+          pkgs.local.pengvin
 
           # Music
           pear-desktop
@@ -189,7 +189,7 @@
           fd
           fzf
           gh-dash
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.hdsentinel
+          pkgs.local.hdsentinel
           hyperfine
           ilspycmd
           jq

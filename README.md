@@ -23,7 +23,9 @@ The config uses a dendritic flake layout: files under `modules/` are imported by
 
 Custom packages live in `pkgs/<name>/package.nix` and are exposed automatically
 by `pkgs-by-name-for-flake-parts`, they cannot live under `modules/`, where
-`import-tree` treats every file as a flake-parts module. Run one with
+`import-tree` treats every file as a flake-parts module. The same definitions
+are exposed as the `overlays.default` overlay and applied as `pkgs.local` in
+NixOS and Home Manager, so overlays compose with them. Run one with
 `nix run .#<name>`, reference it as `pkgs.local.<name>` inside the flake, and
 update it with `nix-update <name> --flake`. `just update-pkgs` discovers every
 package with a `passthru.updateScript` and runs `nix-update --use-update-script`;

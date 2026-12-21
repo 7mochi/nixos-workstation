@@ -49,7 +49,9 @@ in
         };
       };
       nixpkgs.config.allowInsecurePredicate = pkgsPolicy.predicate pkgsPolicy.insecure;
-      nixpkgs.config.allowUnfreePredicate = pkgsPolicy.predicate pkgsPolicy.system;
+      nixpkgs.config.allowUnfreePredicate = pkgsPolicy.predicate (
+        pkgsPolicy.system ++ pkgsPolicy.perSystem
+      );
       programs.nh = {
         clean = {
           dates = "daily";
