@@ -9,7 +9,7 @@
       cursorSize = 22;
 
       # Pick one Qylock theme folder name here.
-      qylockTheme = "winter";
+      qylockTheme = "pixel-night-city";
 
       defaultCursorTheme = pkgs.runCommand "default-cursor-theme" { } ''
             mkdir -p $out/share/icons/default
